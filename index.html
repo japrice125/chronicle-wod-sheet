@@ -1,0 +1,3350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chronicle — A World of Darkness Character Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cinzel+Decorative:wght@700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap">
+<style>
+
+:root{
+  --bg:#14100c;
+  --bg-alt:#1b1510;
+  --bg-raised:#221a13;
+  --parchment:#efe6cc;
+  --parchment-dark:#e2d5ae;
+  --ink:#2a1f14;
+  --ink-soft:#6b5a42;
+  --blood:#7d2020;
+  --blood-bright:#a5312f;
+  --brass:#a48f52;
+  --brass-dim:#7a6a41;
+  --bone:#e2d6b8;
+  --bone-dim:#a89a78;
+  --line:rgba(164,143,82,0.35);
+  --bad:#4a4258;
+  --bad-bright:#6c5f88;
+  --good:#4c6b4a;
+}
+
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  background:radial-gradient(ellipse at top, #201811 0%, var(--bg) 60%);
+  color:var(--bone);
+  font-family:'EB Garamond', serif;
+  font-size:17px;
+  min-height:100vh;
+}
+h1,h2,h3,h4{font-family:'Cinzel', serif; letter-spacing:0.03em; margin:0 0 8px 0;}
+::selection{background:var(--blood); color:var(--bone);}
+
+#app{display:flex; min-height:100vh;}
+
+/* ---------- SIDEBAR ---------- */
+#sidebar{
+  width:290px; flex:0 0 290px;
+  background:linear-gradient(180deg, var(--bg-alt), var(--bg));
+  border-right:1px solid var(--line);
+  padding:22px 18px 18px;
+  display:flex; flex-direction:column; gap:18px;
+}
+.brand{text-align:center; border-bottom:1px solid var(--line); padding-bottom:14px;}
+.brand h1{font-family:'Cinzel Decorative'; font-size:26px; color:var(--brass); text-shadow:0 0 14px rgba(164,143,82,0.35);}
+.brand p{margin:4px 0 0; font-size:13px; color:var(--bone-dim); font-style:italic;}
+
+.sigil-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px;}
+.sigil-btn{
+  background:var(--bg-raised); border:1px solid var(--line); border-radius:6px;
+  padding:8px 4px 6px; cursor:pointer; color:var(--bone-dim);
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  transition:all .15s ease;
+}
+.sigil-btn svg{width:26px; height:26px; stroke:var(--bone-dim); fill:none; stroke-width:1.6;}
+.sigil-btn span{font-family:'Cinzel'; font-size:9.5px; text-transform:uppercase; letter-spacing:.04em; text-align:center;}
+.sigil-btn:hover{border-color:var(--brass-dim); color:var(--bone);}
+.sigil-btn.active{background:radial-gradient(circle, rgba(125,32,32,0.35), transparent 70%); border-color:var(--blood-bright); color:var(--bone);}
+.sigil-btn.active svg{stroke:var(--blood-bright);}
+
+nav.tabs{display:flex; flex-direction:column; gap:2px;}
+nav.tabs button{
+  background:transparent; border:none; text-align:left; color:var(--bone-dim);
+  font-family:'Cinzel'; font-size:12.5px; letter-spacing:.04em; text-transform:uppercase;
+  padding:9px 10px; border-radius:4px; cursor:pointer; border-left:2px solid transparent;
+}
+nav.tabs button:hover{background:rgba(164,143,82,0.08); color:var(--bone);}
+nav.tabs button.active{background:rgba(125,32,32,0.18); border-left-color:var(--blood-bright); color:var(--bone);}
+
+.sidebar-footer{margin-top:auto; display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--line); padding-top:14px;}
+.sidebar-footer select, .sidebar-footer button, .btn{
+  font-family:'Cinzel'; font-size:11.5px; letter-spacing:.03em; text-transform:uppercase;
+  background:var(--bg-raised); color:var(--bone); border:1px solid var(--line); border-radius:4px;
+  padding:8px 10px; cursor:pointer;
+}
+.btn.primary{background:linear-gradient(180deg, var(--blood-bright), var(--blood)); border-color:var(--blood-bright); color:#f4e9d8;}
+.btn.primary:hover{filter:brightness(1.1);}
+.sidebar-footer button:hover, .btn:hover{border-color:var(--brass);}
+.sidebar-footer .row{display:flex; gap:6px;}
+.sidebar-footer .row > *{flex:1;}
+.roster-title{font-family:'Cinzel'; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--brass); margin-top:2px;}
+.roster-list{max-height:190px; overflow-y:auto; display:flex; flex-direction:column; gap:4px;}
+.roster-item{display:flex; flex-direction:column; padding:6px 8px; border:1px solid var(--line); border-radius:4px; cursor:pointer; background:var(--bg-raised); text-align:left;}
+.roster-item:hover{border-color:var(--brass);}
+.roster-item.active{border-color:var(--blood-bright); background:rgba(125,32,32,0.18);}
+.roster-item .rname{font-family:'Cinzel'; font-size:11.5px; color:var(--bone);}
+.roster-item .rmeta{font-size:10px; color:var(--bone-dim); display:flex; justify-content:space-between; gap:6px;}
+#saveStatus{font-size:11px; color:var(--bone-dim); min-height:14px; text-align:center;}
+.version-marker{font-size:10px; color:var(--bone-dim); opacity:0.6; text-align:center; margin-top:2px; cursor:default;}
+.fan-note{font-size:9.5px; color:var(--bone-dim); opacity:0.55; text-align:center; line-height:1.3; font-style:italic;}
+#dirtyMarker{font-size:11px; color:#d9a24a; text-align:center; min-height:14px;}
+.mobile-only{display:none;}
+
+/* ---------- MAIN ---------- */
+#main{flex:1; padding:26px 34px 60px; max-width:1040px;}
+.charhead{
+  display:flex; flex-wrap:wrap; gap:14px 24px; align-items:baseline;
+  border-bottom:2px solid var(--brass-dim); padding-bottom:12px; margin-bottom:20px;
+}
+.charhead .cname{font-family:'Cinzel Decorative'; font-size:30px; color:var(--parchment);}
+.charhead .csub{font-size:15px; color:var(--brass); font-style:italic;}
+
+.panel{
+  background:linear-gradient(180deg, var(--parchment), var(--parchment-dark));
+  color:var(--ink); border-radius:8px; padding:22px 26px; margin-bottom:20px;
+  box-shadow:0 6px 22px rgba(0,0,0,0.4), inset 0 0 0 1px rgba(0,0,0,0.06);
+  display:none;
+}
+.panel.active{display:block;}
+.panel h2{color:var(--blood); border-bottom:1px solid var(--brass-dim); padding-bottom:6px; font-size:21px;}
+.panel h3{color:var(--ink); font-size:15px; margin-top:18px; text-transform:uppercase; letter-spacing:.05em; color:var(--blood);}
+.hint{font-size:13px; color:var(--ink-soft); font-style:italic; margin:2px 0 12px;}
+
+.field-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:12px 20px;}
+.field{display:flex; flex-direction:column; gap:3px;}
+.field label{font-family:'Cinzel'; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft);}
+.field input[type=text], .field input[type=number], .field select, .field textarea{
+  font-family:'EB Garamond'; font-size:16px; padding:6px 8px; border:1px solid rgba(42,31,20,0.35);
+  border-radius:4px; background:rgba(255,255,255,0.5); color:var(--ink);
+}
+.field textarea{resize:vertical; min-height:70px; font-size:15px;}
+
+.portrait-row{display:flex; gap:16px; align-items:flex-start; margin-bottom:16px;}
+.portrait-box{width:110px; height:110px; border:1px dashed rgba(42,31,20,0.4); border-radius:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; background:rgba(255,255,255,0.3); flex-shrink:0;}
+.portrait-box img{width:100%; height:100%; object-fit:cover;}
+.portrait-box span{font-size:11px; color:var(--ink-soft); text-align:center; padding:4px;}
+.portrait-controls{display:flex; flex-direction:column; gap:6px; align-items:flex-start; max-width:280px;}
+.head-portrait{width:44px; height:44px; border-radius:50%; object-fit:cover; border:2px solid var(--brass-dim); margin-right:2px; vertical-align:middle;}
+.creation-target-input{font-family:'EB Garamond'; font-size:14px; padding:4px 6px; border:1px solid rgba(42,31,20,0.35); border-radius:4px; background:rgba(255,255,255,0.5); color:var(--ink); width:60px;}
+
+.modal-overlay{position:fixed; inset:0; background:rgba(10,7,4,0.72); display:flex; align-items:center; justify-content:center; z-index:1000; padding:24px;}
+.modal-box{background:linear-gradient(180deg, var(--parchment), var(--parchment-dark)); color:var(--ink); border-radius:8px; max-width:720px; width:100%; max-height:88vh; overflow-y:auto; padding:22px 28px; box-shadow:0 16px 50px rgba(0,0,0,0.55);}
+.modal-header{display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--brass-dim); padding-bottom:10px; margin-bottom:14px;}
+.modal-body h3{color:var(--blood); text-transform:uppercase; letter-spacing:.03em; font-size:14px; margin-top:20px;}
+.modal-body h3:first-child{margin-top:0;}
+.ref-block{border:1px solid var(--brass-dim); border-radius:6px; padding:10px 14px; margin-bottom:12px; font-size:14px;}
+.ref-block table{width:100%; border-collapse:collapse; margin-top:6px; font-size:13.5px;}
+.ref-block td, .ref-block th{padding:3px 6px; text-align:left; border-bottom:1px dotted rgba(42,31,20,0.15);}
+.cg-step{border-bottom:1px dotted rgba(42,31,20,0.2); padding:8px 2px;}
+.cg-step:last-of-type{border-bottom:none;}
+.cg-step-label{display:flex; align-items:center; gap:8px; cursor:pointer;}
+.cg-step-label input[type=checkbox]{width:16px; height:16px; accent-color:var(--blood); cursor:pointer; flex-shrink:0;}
+.cg-step-title{font-family:'Cinzel'; font-size:13px; text-transform:uppercase; letter-spacing:.02em; color:var(--ink);}
+.cg-step.done .cg-step-title{color:var(--good);}
+.cg-step-desc{margin:4px 0 0 24px; font-size:13.5px; color:var(--ink-soft);}
+.cg-progress{font-family:'Cinzel'; font-size:12px; text-transform:uppercase; color:var(--brass-dim); margin-bottom:8px;}
+.combat-row{display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px dotted rgba(42,31,20,0.15);}
+.combat-init{font-family:'Space Mono'; font-weight:bold; width:36px; text-align:center; background:rgba(125,32,32,0.14); border-radius:4px; padding:3px 0; flex-shrink:0;}
+.combat-name{flex:1; font-size:15px;}
+.combat-row.down{opacity:0.55;}
+.combat-row.down .combat-name{text-decoration:line-through;}
+.index-search-input{width:100%; font-family:'EB Garamond'; font-size:16px; padding:9px 12px; border:1px solid rgba(42,31,20,0.35); border-radius:6px; background:rgba(255,255,255,0.6); color:var(--ink); margin-bottom:10px; box-sizing:border-box;}
+.index-pills{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+.index-entry{display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:baseline;}
+.index-entry-tag{font-size:10.5px; color:var(--brass-dim); text-transform:uppercase; font-family:'Cinzel'; letter-spacing:.02em; text-align:right;}
+
+.trait-cols{display:grid; grid-template-columns:repeat(3,1fr); gap:0 22px;}
+.trait-col h4{font-family:'Cinzel'; font-size:13px; text-transform:uppercase; color:var(--blood); border-bottom:1px solid var(--brass-dim); padding-bottom:4px; margin-bottom:8px;}
+.trait-row{display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px dotted rgba(42,31,20,0.15);}
+.trait-row-wrap .trait-row{border-bottom:none; padding-bottom:1px;}
+.trait-row-wrap{border-bottom:1px dotted rgba(42,31,20,0.15); padding-bottom:2px; margin-bottom:2px;}
+.specialty-input{width:100%; font-family:'EB Garamond'; font-style:italic; font-size:12.5px; padding:2px 4px; border:none; border-bottom:1px dashed rgba(42,31,20,0.25); background:transparent; color:var(--ink-soft); margin-bottom:3px;}
+.specialty-input:focus{outline:none; border-bottom-color:var(--blood);}
+.trait-row .tname{font-size:15px;}
+.dots{display:inline-flex; gap:4px;}
+.dot{width:14px; height:14px; border-radius:50%; border:1.6px solid var(--ink-soft); cursor:pointer; background:transparent; padding:0;}
+.dot.filled{background:radial-gradient(circle at 35% 30%, var(--blood-bright), var(--blood)); border-color:var(--blood);}
+.dot.filled.bad{background:radial-gradient(circle at 35% 30%, var(--bad-bright), var(--bad)); border-color:var(--bad);}
+.dots10{display:flex; gap:6px;}
+.dots10 .dots{gap:4px;}
+
+.custom-ability-row{display:flex; gap:6px; align-items:center; margin-top:8px;}
+.custom-ability-row input{flex:1; font-family:'EB Garamond'; font-size:14px; padding:5px 7px; border:1px solid rgba(42,31,20,0.35); border-radius:4px; background:rgba(255,255,255,0.5); color:var(--ink);}
+.small-btn{font-family:'Cinzel'; font-size:10.5px; text-transform:uppercase; background:var(--blood); color:#f4e9d8; border:none; border-radius:3px; padding:5px 9px; cursor:pointer;}
+.small-btn.ghost{background:transparent; color:var(--blood); border:1px solid var(--blood);}
+.remove-x{cursor:pointer; color:var(--blood); font-weight:bold; margin-left:8px; font-size:13px;}
+
+.two-col{display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+.bg-list, .power-list{display:flex; flex-direction:column; gap:2px;}
+
+.add-power-row{display:flex; gap:6px; margin:10px 0 14px; flex-wrap:wrap;}
+.add-power-row select, .add-power-row input{font-family:'EB Garamond'; font-size:14px; padding:5px 7px; border:1px solid rgba(42,31,20,0.35); border-radius:4px; background:rgba(255,255,255,0.5); color:var(--ink);}
+.add-power-row select{min-width:190px;}
+
+.codex{
+  background:rgba(122,106,65,0.12); border:1px solid var(--brass-dim); border-radius:6px;
+  padding:12px 16px; margin-top:10px; font-size:14.5px; min-height:44px;
+}
+.codex b{color:var(--blood); font-family:'Cinzel'; font-size:12px; text-transform:uppercase; letter-spacing:.03em; display:block; margin-bottom:3px;}
+
+.pool-block{border:1px solid var(--brass-dim); border-radius:6px; padding:12px 16px; margin-bottom:14px;}
+.pool-block .ptitle{display:flex; justify-content:space-between; align-items:center; font-family:'Cinzel'; font-size:14px; color:var(--blood); text-transform:uppercase; letter-spacing:.03em;}
+.pool-track{display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap;}
+.pool-num{font-family:'Space Mono'; font-size:22px; color:var(--ink); background:rgba(255,255,255,0.5); border-radius:4px; padding:2px 10px; min-width:60px; text-align:center;}
+.pool-actions{display:flex; gap:4px;}
+
+.healthgrid{display:flex; gap:8px; margin:10px 0; flex-wrap:wrap; align-items:flex-start;}
+.hbox-wrap{display:flex; flex-direction:column; align-items:center; gap:4px; width:52px;}
+.hbox{width:34px; height:34px; border:1.6px solid var(--ink-soft); border-radius:4px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-family:'Space Mono'; font-weight:bold; font-size:15px; background:rgba(255,255,255,0.4);}
+button.hbox{padding:0; color:var(--ink);}
+.hbox:focus-visible, .dot:focus-visible{outline:2px solid var(--blood-bright); outline-offset:2px;}
+.hbox[data-state="B"], .hbox[data-state="S"]{background:rgba(164,143,82,0.4); color:var(--ink);}
+.hbox[data-state="L"]{background:var(--blood); color:#f4e9d8;}
+.hbox[data-state="A"]{background:#2a1f14; color:var(--bad-bright);}
+.hbox-label{font-size:9.5px; color:var(--ink-soft); font-family:'Cinzel'; text-transform:uppercase; text-align:center; line-height:1.15; width:100%; word-break:break-word;}
+
+table.mf-table{width:100%; border-collapse:collapse; font-size:14.5px; margin-top:6px;}
+table.mf-table th{text-align:left; font-family:'Cinzel'; font-size:11px; text-transform:uppercase; color:var(--blood); border-bottom:1px solid var(--brass-dim); padding:4px 6px;}
+table.mf-table td{padding:5px 6px; border-bottom:1px dotted rgba(42,31,20,0.15); vertical-align:top;}
+.pt-badge{font-family:'Space Mono'; font-weight:bold; padding:1px 7px; border-radius:10px; font-size:12.5px;}
+.pt-badge.merit{background:var(--good); color:#eef4ea;}
+.pt-badge.flaw{background:var(--blood); color:#f4e9d8;}
+.mf-totals{display:flex; gap:20px; margin-top:10px; font-family:'Cinzel'; font-size:13px; text-transform:uppercase;}
+
+.xp-log{width:100%; border-collapse:collapse; font-size:14px; margin-top:10px;}
+.xp-log th{text-align:left; font-family:'Cinzel'; font-size:11px; text-transform:uppercase; color:var(--blood); border-bottom:1px solid var(--brass-dim); padding:4px 6px;}
+.xp-log td{padding:4px 6px; border-bottom:1px dotted rgba(42,31,20,0.15);}
+.xp-total-badge{font-family:'Space Mono'; font-size:26px; background:var(--blood); color:#f4e9d8; padding:4px 18px; border-radius:6px;}
+
+textarea#bioText{width:100%; min-height:220px; font-family:'EB Garamond'; font-size:16px; padding:10px; border:1px solid rgba(42,31,20,0.35); border-radius:6px; background:rgba(255,255,255,0.5); color:var(--ink);}
+
+@media(max-width:880px){
+  #app{flex-direction:column;}
+  #sidebar{width:100%; flex:none; padding:14px 12px; gap:12px; border-right:none; border-bottom:1px solid var(--line);}
+  .brand{padding-bottom:8px;}
+  .brand h1{font-size:22px;}
+  .sigil-grid{grid-template-columns:repeat(auto-fill, minmax(62px,1fr));}
+  nav.tabs{flex-direction:row; overflow-x:auto; gap:4px; padding-bottom:4px; -webkit-overflow-scrolling:touch;}
+  nav.tabs button{white-space:nowrap; border-left:none; border-bottom:2px solid transparent; flex-shrink:0;}
+  nav.tabs button.active{border-bottom-color:var(--blood-bright);}
+  .mobile-only{display:block;}
+  .sidebar-footer{display:none; margin-top:0;}
+  .sidebar-footer.open{display:flex;}
+  #main{padding:18px 14px 50px;}
+  .panel{padding:18px 16px;}
+  .field-grid,.trait-cols,.two-col{grid-template-columns:1fr;}
+  table.mf-table, table.xp-log{display:block; overflow-x:auto; white-space:normal;}
+  .modal-box{padding:18px 16px;}
+  .modal-header h2{font-size:19px;}
+}
+
+/* ---------- PRINT ---------- */
+@media print{
+  .no-print{display:none !important;}
+  *{ -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; color-adjust:exact !important; }
+  body{background:#fff !important; color:#111 !important; font-size:12px;}
+  #sidebar, #editionToggle, .codex, .add-power-row, .custom-ability-row, .small-btn, .remove-x, .btn, select#loadSelect{display:none !important;}
+  .panel[data-panel="roll"], .panel[data-panel="combat"]{display:none !important;}
+  .dot{display:inline-block !important;}
+  #app{display:block;}
+  #main{max-width:100%; padding:0; margin:0;}
+  .charhead{border-bottom-color:#999; margin-bottom:14px;}
+  .charhead .cname{color:#111; font-size:22px;}
+  .charhead .csub{color:#444;}
+  .panel{display:block !important; background:#fff !important; box-shadow:none !important; border:1px solid #bbb; border-radius:0; padding:14px 0; margin-bottom:10px; page-break-inside:avoid;}
+  .panel h2{color:#111; font-size:16px; border-bottom-color:#999;}
+  .panel h3{color:#111;}
+  .hint{display:none;}
+  input, select, textarea{background:transparent !important; border:1px solid #999 !important; color:#111 !important;}
+  .dot{border-color:#333 !important; background:transparent !important;}
+  .dot.filled{background:#333 !important; border-color:#333 !important;}
+  .dot.filled.bad{background:#888 !important; border-color:#888 !important;}
+  .hbox-label, .trait-row .tname, .trait-col h4{color:#111;}
+  .pool-num{background:transparent !important; border:1px solid #999; color:#111 !important;}
+  table.mf-table th, table.xp-log th{color:#111;}
+  .pool-block, .trait-col, table{page-break-inside:avoid;}
+  .field-grid, .trait-cols, .two-col{grid-template-columns:repeat(2,1fr) !important;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="sidebar">
+    <div class="brand">
+      <h1>Chronicle</h1>
+      <p>A World of Darkness Character Sheet</p>
+    </div>
+
+    <div class="sigil-grid" id="sigilGrid"></div>
+    <div id="editionToggle" style="display:none;">
+      <div class="row" style="display:flex; gap:6px;">
+        <button class="btn" id="editionClassicBtn" style="flex:1;">Classic</button>
+        <button class="btn" id="edition5eBtn" style="flex:1;">5th Ed.</button>
+      </div>
+    </div>
+
+    <nav class="tabs" id="tabNav">
+      <button data-tab="basics" class="active">Basics</button>
+      <button data-tab="attributes">Attributes</button>
+      <button data-tab="abilities">Abilities</button>
+      <button data-tab="advantages">Advantages</button>
+      <button data-tab="roll">Dice Roller</button>
+      <button data-tab="combat">Combat Tracker</button>
+      <button data-tab="pools">Pools &amp; Health</button>
+      <button data-tab="meritflaw">Merits &amp; Flaws</button>
+      <button data-tab="gear">Equipment</button>
+      <button data-tab="bio">Bio &amp; History</button>
+      <button data-tab="xp">Experience</button>
+    </nav>
+
+    <button class="btn mobile-only" id="sidebarMenuToggle" aria-expanded="false" aria-controls="sidebarFooter">☰ Save, Load &amp; Tools</button>
+
+    <div class="sidebar-footer" id="sidebarFooter">
+      <button class="btn primary" id="btnNew">＋ New Character</button>
+      <div class="row">
+        <button class="btn" id="btnSave">Save</button>
+        <button class="btn" id="btnDelete">Delete</button>
+      </div>
+      <select id="loadSelect"><option value="">Load saved…</option></select>
+      <div id="rosterTitle" class="roster-title" style="display:none;">Roster</div>
+      <div id="rosterList" class="roster-list"></div>
+      <div class="row">
+        <button class="btn" id="btnExport">Export JSON</button>
+        <button class="btn" id="btnImport">Import JSON</button>
+      </div>
+      <input type="file" id="fileImport" accept="application/json" style="display:none">
+      <button class="btn" id="btnPrint">🖶 Print / Save as PDF</button>
+      <button class="btn" id="btnReference">📖 Reference &amp; Creation Points</button>
+      <button class="btn" id="btnIndex">🔍 Index &amp; Glossary</button>
+      <button class="btn" id="btnHowItWorks">❔ How This Works</button>
+      <div id="dirtyMarker" aria-live="polite"></div>
+      <div id="saveStatus" aria-live="polite"></div>
+      <div id="versionMarker" class="version-marker"></div>
+      <div class="fan-note">Unofficial fan-made tool, not affiliated with or endorsed by Paradox Interactive. World of Darkness and related names are trademarks of Paradox Interactive AB.</div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="charhead">
+      <img id="headPortrait" class="head-portrait" style="display:none;" alt="">
+      <div class="cname" id="headName">Unnamed</div>
+      <div class="csub" id="headSub">Mortal</div>
+    </div>
+
+    <!-- BASICS -->
+    <section class="panel active" data-panel="basics">
+      <h2>Basics &amp; Concept</h2>
+      <div class="portrait-row">
+        <div class="portrait-box" id="portraitBox">
+          <img id="portraitImg" style="display:none;" alt="Character portrait">
+          <span id="portraitPlaceholder">No portrait</span>
+        </div>
+        <div class="portrait-controls">
+          <input type="file" id="portraitInput" accept="image/*" style="display:none;">
+          <button class="small-btn" id="portraitUploadBtn">Upload Portrait</button>
+          <button class="small-btn ghost" id="portraitRemoveBtn" style="display:none;">Remove</button>
+          <p class="hint" style="margin:6px 0 0;">Stored in your save file — images are automatically resized to keep things small.</p>
+        </div>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Name</label><input type="text" id="f_name"></div>
+        <div class="field"><label>Player</label><input type="text" id="f_player"></div>
+        <div class="field"><label>Chronicle</label><input type="text" id="f_chronicle"></div>
+        <div class="field"><label>Concept</label><input type="text" id="f_concept"></div>
+        <div class="field"><label>Nature</label><input type="text" id="f_nature"></div>
+        <div class="field"><label>Demeanor</label><input type="text" id="f_demeanor"></div>
+        <div class="field" id="factionField"><label id="factionLabel">Faction</label><select id="f_faction"></select></div>
+        <div class="field" id="genField" style="display:none"><label>Generation</label><select id="f_generation"></select></div>
+      </div>
+      <div id="subfactionFields" class="field-grid" style="margin-top:6px;"></div>
+      <div class="codex" id="basicsCodex"><b>Codex</b><span>Select a creature type above and a faction to see details here.</span></div>
+    </section>
+
+    <!-- ATTRIBUTES -->
+    <section class="panel" data-panel="attributes">
+      <h2>Attributes</h2>
+      <p class="hint">Every trait begins at one dot. Click a dot to set the rating; click the current top dot again to lower it.</p>
+      <div class="trait-cols" id="attrCols"></div>
+
+      <h3>Derived Stats</h3>
+      <p class="hint">Calculated automatically from your Attributes.</p>
+      <div class="two-col" id="derivedV5" style="display:none;">
+        <div class="pool-block">
+          <div class="ptitle"><span>Health</span></div>
+          <div class="pool-track"><span class="pool-num" id="v5HealthNum">0</span><span style="font-size:13px;">Stamina + 3 (plus any extra levels set on the Pools &amp; Health tab).</span></div>
+        </div>
+        <div class="pool-block">
+          <div class="ptitle"><span>Willpower</span></div>
+          <div class="pool-track"><span class="pool-num" id="v5WillpowerNum">0</span><span style="font-size:13px;">Composure + Resolve.</span></div>
+        </div>
+      </div>
+      <div class="two-col" id="derivedClassic">
+        <div class="pool-block">
+          <div class="ptitle"><span>Initiative Modifier</span></div>
+          <div class="pool-track"><span class="pool-num" id="initiativeNum">0</span><span style="font-size:13px;">Dexterity + Wits. Roll 1d10 and add this at the start of a scene.</span></div>
+        </div>
+        <div class="pool-block">
+          <div class="ptitle"><span>Soak</span></div>
+          <div class="pool-track"><span class="pool-num" id="soakNum">0</span><span style="font-size:13px;">Stamina + Armor. Reduces incoming damage before it hits your Health track.</span></div>
+          <div class="field" style="max-width:160px; margin-top:8px;"><label>Armor rating</label><input type="number" id="armorInput" min="0" value="0"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABILITIES -->
+    <section class="panel" data-panel="abilities">
+      <h2>Abilities</h2>
+      <p class="hint">Talents, Skills, and Knowledges. Add specialties or setting-specific abilities at the bottom of each column. A specialty (e.g. "Firearms: Quickdraw") gives an extra die when it applies.</p>
+      <div class="trait-cols" id="abilCols"></div>
+    </section>
+
+    <!-- DICE ROLLER -->
+    <section class="panel" data-panel="roll">
+      <h2>Dice Roller</h2>
+      <div class="field" style="max-width:320px;">
+        <label>Rules mode</label>
+        <select id="rollMode">
+          <option value="classic">Classic (difficulty &amp; botch)</option>
+          <option value="5e">5th Edition (Hunger/special dice)</option>
+        </select>
+      </div>
+      <div class="field-grid" style="margin-top:10px;">
+        <div class="field">
+          <label>Trait A</label>
+          <select id="rollTraitA"></select>
+        </div>
+        <div class="field">
+          <label>Trait B</label>
+          <select id="rollTraitB"></select>
+        </div>
+        <div class="field">
+          <label>Modifier (+/-)</label>
+          <input type="number" id="rollModifier" value="0">
+        </div>
+        <div class="field" id="rollSpecialtyField" style="display:none;">
+          <label><input type="checkbox" id="rollSpecialty"> <span id="rollSpecialtyLabel">Apply specialty (+1 die)</span></label>
+        </div>
+      </div>
+
+      <div id="classicRollFields" class="field-grid">
+        <div class="field"><label>Difficulty</label><input type="number" id="rollDifficulty" value="6" min="2" max="10"></div>
+        <div class="field"><label><input type="checkbox" id="rollTenAgain"> Tens count as two successes</label></div>
+        <div class="field"><label><input type="checkbox" id="rollOldBotch"> Older botch rule (1s cancelling every success is a botch)</label></div>
+      </div>
+      <div id="fiveERollFields" class="field-grid" style="display:none;">
+        <div class="field"><label id="rollSpecialDiceLabel">Special (Hunger/Rage/Desperation) dice</label><input type="number" id="rollSpecialDice" value="0" min="0"></div>
+        <div class="field"><label>Successes needed (difficulty)</label><input type="number" id="rollV5Difficulty" value="1" min="1" max="20"></div>
+      </div>
+
+      <p><strong>Total pool:</strong> <span id="rollPoolTotal">0</span></p>
+      <button class="btn primary" id="rollDiceBtn">Roll the Dice</button>
+      <button class="btn" id="rerollBtn" style="display:none;">↻ Reroll Last Pool</button>
+
+      <div id="rollResult" style="margin-top:16px;"></div>
+      <div id="rollHistoryBlock" style="margin-top:18px;"></div>
+    </section>
+
+    <!-- COMBAT TRACKER -->
+    <section class="panel" data-panel="combat">
+      <h2>Combat Tracker</h2>
+      <p class="hint">Tracks initiative order and round count for the current scene only — nothing here is a permanent character Trait, and it resets whenever you like.</p>
+
+      <div class="pool-block">
+        <div class="ptitle"><span>Round</span></div>
+        <div class="pool-track">
+          <span class="pool-num" id="combatRoundNum">1</span>
+          <div class="pool-actions">
+            <button class="small-btn ghost" id="combatRoundMinus">−</button>
+            <button class="small-btn" id="combatRoundPlus">Next Round</button>
+            <button class="small-btn ghost" id="combatRoundReset">Reset Scene</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ref-block"><strong>Your stats:</strong> <span id="combatSelfStats"></span></div>
+
+      <div class="add-power-row">
+        <input type="text" id="combatName" placeholder="Combatant name" style="flex:1; min-width:140px;">
+        <input type="number" id="combatInit" placeholder="Initiative" style="width:110px;">
+        <button class="small-btn" id="combatAddBtn">Add</button>
+        <button class="small-btn ghost" id="combatAddSelfBtn">Roll for Me</button>
+      </div>
+
+      <div id="combatList"></div>
+    </section>
+
+    <!-- ADVANTAGES -->
+    <section class="panel" data-panel="advantages">
+      <h2>Advantages</h2>
+      <div class="two-col">
+        <div>
+          <h3>Backgrounds</h3>
+          <div class="bg-list" id="bgList"></div>
+          <div class="custom-ability-row">
+            <input type="text" id="newBgName" placeholder="Add a background…">
+            <button class="small-btn" id="addBgBtn">Add</button>
+          </div>
+        </div>
+        <div>
+          <h3 id="powersHeading">Disciplines</h3>
+          <div class="add-power-row">
+            <select id="powerSelect"></select>
+            <input type="text" id="powerCustomName" placeholder="…or type a custom name" style="display:none">
+            <button class="small-btn" id="addPowerBtn">Add</button>
+          </div>
+          <div class="power-list" id="powerList"></div>
+        </div>
+      </div>
+      <div id="secondaryPowerBlock"></div>
+      <div id="virtueBlock"></div>
+      <div class="codex" id="advCodex"><b>Codex</b><span>Choose a background or power to see its description here.</span></div>
+    </section>
+
+    <!-- POOLS & HEALTH -->
+    <section class="panel" data-panel="pools">
+      <h2>Willpower, Health &amp; Pools</h2>
+      <p class="hint" id="editionNote"></p>
+      <div id="extraTraitsBlock"></div>
+
+      <div class="pool-block">
+        <div class="ptitle"><span>Willpower</span><span id="wpMaxLabel"></span></div>
+        <div class="hint" style="margin:4px 0 0;">Permanent rating (dots) sets the ceiling. Current pool depletes as you spend Willpower and refills on Rest.</div>
+        <div class="pool-track">
+          <span>Permanent:</span><div class="dots" id="wpPermDots"></div>
+        </div>
+        <div class="pool-track">
+          <span>Current:</span><span class="pool-num" id="wpTempNum"></span>
+          <div class="pool-actions">
+            <button class="small-btn ghost" id="wpMinus">− Spend</button>
+            <button class="small-btn ghost" id="wpPlus">＋</button>
+            <button class="small-btn" id="wpRest">Rest (refill)</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="moralityBlock"></div>
+      <div id="poolsDynamic"></div>
+
+      <h3>Health</h3>
+      <div class="hint" id="healthNote">Click a box to cycle: empty → Bashing → Lethal → Aggravated → empty.</div>
+      <div class="field" style="max-width:220px; margin-bottom:8px;">
+        <label>Extra health levels (merits, Fortitude beyond human, etc.)</label>
+        <input type="number" id="healthExtra" min="0" max="10" value="0">
+      </div>
+      <div class="healthgrid" id="healthGrid"></div>
+      <p><strong>Health status:</strong> <span id="healthPenalty">Healthy</span></p>
+    </section>
+
+    <!-- MERITS & FLAWS -->
+    <section class="panel" data-panel="meritflaw">
+      <h2>Merits &amp; Flaws</h2>
+      <div class="two-col">
+        <div>
+          <h3 class="no-print">Add a Merit</h3>
+          <div class="add-power-row">
+            <select id="meritSelect"></select>
+            <input type="number" id="meritCost" style="width:70px" placeholder="pts">
+          </div>
+          <div class="add-power-row" id="meritCustomFields" style="display:none;">
+            <input type="text" id="meritCustomName" placeholder="Merit name">
+            <input type="text" id="meritCustomDesc" placeholder="Description" style="flex:1; min-width:160px;">
+          </div>
+          <div class="add-power-row">
+            <button class="small-btn" id="addMeritBtn">Add Merit</button>
+          </div>
+        </div>
+        <div>
+          <h3 class="no-print">Add a Flaw</h3>
+          <div class="add-power-row">
+            <select id="flawSelect"></select>
+            <input type="number" id="flawCost" style="width:70px" placeholder="pts">
+          </div>
+          <div class="add-power-row" id="flawCustomFields" style="display:none;">
+            <input type="text" id="flawCustomName" placeholder="Flaw name">
+            <input type="text" id="flawCustomDesc" placeholder="Description" style="flex:1; min-width:160px;">
+          </div>
+          <div class="add-power-row">
+            <button class="small-btn" id="addFlawBtn">Add Flaw</button>
+          </div>
+        </div>
+      </div>
+      <table class="mf-table" id="mfTable">
+        <thead><tr><th>Type</th><th>Name</th><th>Cost</th><th>Description</th><th></th></tr></thead>
+        <tbody id="mfBody"></tbody>
+      </table>
+      <div class="mf-totals">
+        <div>Merit points spent: <span id="meritTotal">0</span></div>
+        <div>Flaw points gained: <span id="flawTotal">0</span></div>
+        <div>Net: <span id="mfNet">0</span></div>
+      </div>
+    </section>
+
+    <!-- EQUIPMENT -->
+    <section class="panel" data-panel="gear">
+      <h2>Equipment</h2>
+      <p class="hint">Weapons, armor, and general gear. Pick a preset to quick-fill the fields below, then adjust and add — ratings are simplified, so tune them to your Storyteller's system. Adding armor here doesn't automatically change your Soak; update the Armor rating on the Attributes tab to match what you're actually wearing.</p>
+      <div class="add-power-row">
+        <select id="gearPreset"><option value="">Quick-fill from a preset…</option></select>
+      </div>
+      <div class="add-power-row">
+        <select id="gearCategory">
+          <option>Melee</option>
+          <option>Ranged</option>
+          <option>Armor</option>
+          <option>Gear</option>
+        </select>
+        <input type="text" id="gearName" placeholder="Item name" style="flex:1; min-width:140px;">
+        <input type="text" id="gearRating" placeholder="Damage / Rating" style="width:140px;">
+        <input type="text" id="gearNotes" placeholder="Notes" style="flex:1; min-width:140px;">
+        <button class="small-btn" id="addGearBtn">Add</button>
+      </div>
+      <table class="mf-table" id="gearTable">
+        <thead><tr><th>Type</th><th>Name</th><th>Rating</th><th>Notes</th><th></th></tr></thead>
+        <tbody id="gearBody"></tbody>
+      </table>
+    </section>
+
+    <!-- BIO -->
+    <section class="panel" data-panel="bio">
+      <h2>Bio &amp; History</h2>
+      <p class="hint">Background, appearance, relationships, secrets — whatever your Storyteller wants on file.</p>
+      <textarea id="bioText" placeholder="Write your character's history here…"></textarea>
+    </section>
+
+    <!-- XP -->
+    <section class="panel" data-panel="xp">
+      <h2>Experience</h2>
+      <div class="pool-track" style="gap:26px; margin-bottom:6px;">
+        <div><div class="hint" style="margin:0;">Earned</div><span class="xp-total-badge" id="xpEarnedBadge" style="background:var(--good);">0</span></div>
+        <div><div class="hint" style="margin:0;">Spent</div><span class="xp-total-badge" id="xpSpentBadge" style="background:var(--brass-dim);">0</span></div>
+        <div><div class="hint" style="margin:0;">Unused</div><span class="xp-total-badge" id="xpTotalBadge">0</span></div>
+      </div>
+      <p class="hint">"Unused" is your banked experience still available to spend — Earned minus Spent. Log a spend as a negative amount.</p>
+      <div class="add-power-row">
+        <input type="number" id="xpAmount" placeholder="± amount" style="width:100px">
+        <input type="text" id="xpReason" placeholder="Reason (e.g. raised Brawl to 3)" style="flex:1">
+        <button class="small-btn" id="addXpBtn">Add Entry</button>
+      </div>
+      <table class="xp-log">
+        <thead><tr><th>Amount</th><th>Reason</th><th></th></tr></thead>
+        <tbody id="xpBody"></tbody>
+      </table>
+    </section>
+
+  </div>
+</div>
+
+<!-- INDEX & GLOSSARY MODAL -->
+<div id="indexModal" class="modal-overlay no-print" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0;">Index &amp; Glossary</h2>
+      <button class="small-btn ghost" id="indexCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <p class="hint">Search across every Attribute, Ability, Background, Faction (Clans, Tribes, Creeds, Kiths, Guilds, and more), Power (Disciplines, Gifts, Spheres, Edges, Arts, Arcanoi, Quickening Feats), Merit, Flaw, and piece of Equipment in this sheet — every splat and edition at once, not just whichever one is currently selected.</p>
+      <input type="text" id="indexSearch" placeholder="Search for a term…" class="index-search-input">
+      <div id="indexCategoryPills" class="index-pills"></div>
+      <div id="indexResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ONBOARDING MODAL -->
+<div id="onboardingModal" class="modal-overlay no-print" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0;">Welcome to Chronicle</h2>
+      <button class="small-btn ghost" id="onboardingCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <p>A quick orientation before you dive in:</p>
+      <div class="ref-block"><strong>Pick a creature type, then an edition.</strong> The 9 icons at top-left switch which supernatural line you're building. Vampire, Werewolf, and Hunter each have a Classic / 5th Edition toggle underneath — pick whichever your Storyteller is running.</div>
+      <div class="ref-block"><strong>Custom entries everywhere.</strong> Any dropdown for Backgrounds, Powers, Merits, Flaws, or Equipment has a "Custom…" option — type in anything your book or Storyteller allows that isn't in the default list.</div>
+      <div class="ref-block"><strong>Saving works locally.</strong> Save, Load, and the Roster panel keep characters in this browser, on this site only — a different browser, device, or web address won't see them. Use Export JSON any time to back up a character or move it somewhere else, then Import JSON on the other side. You'll get a warning before leaving the page with unsaved changes.</div>
+      <div class="ref-block"><strong>The Reference button is your cheat sheet.</strong> It holds a live Creation Point budget, dice-rolling rules for both engines, a step-by-step Character Creation checklist, and Experience cost charts — all specific to whichever splat and edition you currently have selected.</div>
+      <div class="ref-block"><strong>Print or save as PDF</strong> any time from the sidebar — it lays out every section cleanly and skips the interactive-only bits (Dice Roller, Combat Tracker, this Reference panel).</div>
+      <p class="hint">This won't pop up again on this browser. You can reopen it any time with the "How This Works" button at the bottom of the sidebar.</p>
+      <button class="btn primary" id="onboardingGotItBtn" style="margin-top:6px;">Got it — let's go</button>
+    </div>
+  </div>
+</div>
+
+<!-- REFERENCE & CREATION POINTS MODAL -->
+<div id="referenceModal" class="modal-overlay no-print" style="display:none;">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 style="margin:0;">Reference &amp; Creation Points</h2>
+      <button class="small-btn ghost" id="referenceCloseBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <h3>Creation Point Budget</h3>
+      <p class="hint">A flexible tracker, not a strict rule enforcer — most useful during character creation, safe to ignore afterward. Classic Storyteller-system defaults are prefilled (Attributes 7/5/3, Abilities 13/9/5, Backgrounds 5, Virtues 7 bonus points); edit the targets to match your edition or Storyteller's chargen rules.</p>
+      <table class="mf-table" id="creationTable">
+        <thead><tr><th>Category</th><th>Dots Used</th><th>Target</th><th>Remaining</th></tr></thead>
+        <tbody id="creationBody"></tbody>
+      </table>
+
+      <h3>Quick Rules Reference</h3>
+      <div id="quickReferenceBody"></div>
+
+      <h3>Character Creation Guide (current splat &amp; edition)</h3>
+      <p class="hint">A checklist matching your book's own chargen order — specific to whatever creature type and edition is currently selected. Switch splats or toggle Classic/5th Ed. to see a different system's steps. Check off each step as you go; your progress is saved with the character.</p>
+      <div id="creationNotesBody"></div>
+
+      <h3>Experience Point Costs (current splat &amp; edition)</h3>
+      <p class="hint">These charts genuinely differ by system — not just in the numbers, but in the underlying formula. 5th Edition games (Vampire, Hunter, Werewolf, Immortal) price a purchase by the <strong>new</strong> rating you're buying up to. Classic-era games (Mage, Changeling, Wraith, and the rest) price it by the rating you already have — the <strong>current</strong> rating — before the purchase. The trait being priced changes too: Disciplines/Gifts/Spheres/Arts/Arcanoi are never the same cost twice across these lines.</p>
+      <div id="xpCostsBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================= DATA ============================= */
+
+const APP_VERSION = "v2.2";
+const APP_UPDATED = "December 2026";
+
+/* Escape any user-supplied text before it goes into innerHTML or an attribute.
+   Imported JSON files come from other players, so this matters. */
+function esc(v){
+  return String(v===undefined||v===null ? "" : v)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+const SIGILS = {
+  vampire: `<svg viewBox="0 0 24 24"><path d="M12 3l3 5-3 3-3-3 3-5z"/><path d="M4 21l4-9 4 4-3 5H4z"/><path d="M20 21l-4-9-4 4 3 5h5z"/></svg>`,
+  werewolf: `<svg viewBox="0 0 24 24"><path d="M3 20l5-9 2 4 2-6 2 6 2-4 5 9"/><path d="M12 3l1.5 4h-3z"/></svg>`,
+  mage: `<svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="4"/><path d="M2 21l10-14 10 14"/></svg>`,
+  hunter: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>`,
+  changeling: `<svg viewBox="0 0 24 24"><path d="M4 18c4-10 12-10 16-14-2 6-2 14-8 16-4 1-6-1-8-2z"/></svg>`,
+  mummy: `<svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3.2"/><path d="M12 9v13M7 13h10"/></svg>`,
+  wraith: `<svg viewBox="0 0 24 24"><path d="M6 21V11a6 6 0 0 1 12 0v10"/><path d="M6 21l2-2 2 2 2-2 2 2 2-2 2 2"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/></svg>`,
+  immortal: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M9 9c1.5-1.5 4.5-1.5 6 0M9 15c1.5 1.5 4.5 1.5 6 0"/></svg>`,
+  mortal: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></svg>`
+};
+
+const ATTRIBUTES_CLASSIC = {
+  Physical:["Strength","Dexterity","Stamina"],
+  Social:["Charisma","Manipulation","Appearance"],
+  Mental:["Perception","Intelligence","Wits"]
+};
+const ATTRIBUTES_V5 = {
+  Physical:["Strength","Dexterity","Stamina"],
+  Social:["Charisma","Manipulation","Composure"],
+  Mental:["Intelligence","Wits","Resolve"]
+};
+const ATTRIBUTES = ATTRIBUTES_CLASSIC; // default set; freshState() and most call sites use currentAttributeSet() instead
+const ABILITIES_CLASSIC = {
+  Talents:["Alertness","Athletics","Brawl","Dodge","Empathy","Expression","Intimidation","Leadership","Streetwise","Subterfuge"],
+  Skills:["Animal Ken","Crafts","Drive","Etiquette","Firearms","Larceny","Melee","Performance","Security","Stealth","Survival"],
+  Knowledges:["Academics","Computer","Finance","Investigation","Law","Medicine","Occult","Politics","Science","Technology"]
+};
+const ABILITIES_V5 = {
+  Physical:["Athletics","Brawl","Craft","Drive","Firearms","Larceny","Melee","Stealth","Survival"],
+  Social:["Animal Ken","Etiquette","Insight","Intimidation","Leadership","Performance","Persuasion","Streetwise","Subterfuge"],
+  Mental:["Academics","Awareness","Finance","Investigation","Medicine","Occult","Politics","Science","Technology"]
+};
+const ABILITIES = ABILITIES_CLASSIC; // default set; freshState() and most call sites use currentAbilitySet() instead
+const BG_COMMON = ["Allies","Contacts","Fame","Influence","Mentor","Resources","Retainers","Status"];
+
+const ATTRIBUTE_DEFS = {
+  "Strength":"Exertion of force by the muscles. (Physical)",
+  "Dexterity":"Agility, grace, and eye-hand coordination. (Physical)",
+  "Stamina":"Toughness, resilience, and endurance. (Physical)",
+  "Charisma":"Charm, magnetism, and strength of personality. (Social)",
+  "Manipulation":"Getting others to do what you want. (Social)",
+  "Appearance":"Physical attractiveness and presence. (Social — Classic only; replaced by Composure in 5th Edition.)",
+  "Composure":"Self-control; a cool, calm head under pressure. (Social — 5th Edition only; replaces Appearance.)",
+  "Perception":"Awareness of your surroundings through the five senses. (Mental — Classic only; replaced by Resolve in 5th Edition.)",
+  "Intelligence":"Memory, reasoning, and intellect. (Mental)",
+  "Wits":"Cleverness, intuition, and spur-of-the-moment decision-making. (Mental)",
+  "Resolve":"Focus, concentration, and sustained attention. (Mental — 5th Edition only; replaces Perception.)"
+};
+
+const ABILITY_DEFS = {
+  "Alertness":"Noticing details and reacting to danger before it's obvious. (Classic Talent; called Awareness in 5th Edition.)",
+  "Awareness":"Noticing details and reacting to danger before it's obvious. (5th Edition Mental Skill; called Alertness in Classic.) In classic Mage and Wraith, Awareness is instead a separate, additional Talent for supernatural perception, layered on top of Alertness rather than replacing it.",
+  "Athletics":"Running, jumping, climbing, and general physical fitness.",
+  "Brawl":"Unarmed fighting — punches, grapples, and improvised blows.",
+  "Dodge":"Getting out of the way of an attack. (Classic Talent; folded into Athletics in 5th Edition.)",
+  "Empathy":"Reading others' emotions and sincerity. (Classic Talent; called Insight in 5th Edition.)",
+  "Insight":"Reading others' emotions and sincerity. (5th Edition Social Skill; called Empathy in Classic.)",
+  "Expression":"Writing or speaking to move an audience. (Classic only.)",
+  "Intimidation":"Cowing others through threats or force of presence.",
+  "Leadership":"Directing and inspiring a group.",
+  "Streetwise":"Navigating criminal and street culture.",
+  "Subterfuge":"Lying convincingly, and reading others' lies.",
+  "Animal Ken":"Understanding, training, and calming animals.",
+  "Crafts":"Building or repairing physical objects. (Classic; called Craft, singular, in 5th Edition.)",
+  "Craft":"Building or repairing physical objects. (5th Edition; called Crafts in Classic.)",
+  "Drive":"Operating and maneuvering motor vehicles.",
+  "Etiquette":"Knowing and following social protocol.",
+  "Firearms":"Aiming and firing guns.",
+  "Larceny":"Breaking and entering, lockpicking, and theft.",
+  "Melee":"Fighting with hand-to-hand weapons.",
+  "Performance":"Acting, singing, dancing, or other performing arts.",
+  "Security":"Bypassing alarms, locks, and security systems. (Classic only; folded into Larceny/Technology in 5th Edition.)",
+  "Stealth":"Moving unseen and unheard.",
+  "Survival":"Living off the land and enduring the wilderness.",
+  "Persuasion":"Convincing others honestly, through argument or charm — distinct from Subterfuge's deception. (5th Edition only.)",
+  "Academics":"General higher education and research skills.",
+  "Computer":"Using and programming computers. (Classic only; folded into Technology in 5th Edition.)",
+  "Finance":"Understanding markets, investments, and economics.",
+  "Investigation":"Piecing together clues and finding hidden information.",
+  "Law":"Knowledge of legal systems and procedure. (Classic only.)",
+  "Medicine":"Diagnosing and treating injury and illness.",
+  "Occult":"Knowledge of the supernatural and esoteric traditions.",
+  "Politics":"Understanding and navigating institutional power.",
+  "Science":"Knowledge of the hard sciences.",
+  "Technology":"Working with and repairing advanced electronics and machinery.",
+  "Kenning":"Sensing the Wyrd, chimera, and fae magic at work. (Changeling only — replaces Dodge as a Talent.)",
+  "Gremayre":"Knowledge of fae lore, rites, and the Dreaming. (Changeling only — replaces Occult as a Knowledge.)",
+  "Do":"Devotion to a martial way of life, more philosophy than fighting style — a time-honored secret of the Akashic Brotherhood. (Mage expanded ability.)",
+  "Meditation":"Grounding, centering, and finding calm amid everyday clutter. (Mage expanded ability.)",
+  "Enigmas":"Untangling puzzles, riddles, and bizarre or uncanny methods of communication. (Mage expanded ability.)",
+  "Hypertech":"Working with technology that transcends mundane science — a Technocratic mage's answer to magic. (Mage expanded ability.)"
+};
+
+const BACKGROUND_DEFS = {
+  "Allies":"Mortal or supernatural friends who help you out of goodwill.",
+  "Contacts":"People who feed you information from a particular field or area.",
+  "Fame":"Public recognition and renown.",
+  "Influence":"Pull within a specific mortal institution or industry.",
+  "Mentor":"An experienced figure who guides and protects you.",
+  "Resources":"Wealth and material assets.",
+  "Retainers":"Loyal subordinates who serve you directly.",
+  "Status":"Standing and rank within your own kind's society."
+};
+
+const GEN_TABLE = {13:10,12:11,11:12,10:13,9:14,8:15,7:20,6:30,5:40,4:50};
+
+const SPLATS = {
+  vampire:{
+    label:"Vampire: The Masquerade", factionLabel:"Clan",
+    factions:{
+      "Brujah":"Passionate rebels and rabble-rousers, quick to frenzy in defense of a cause.",
+      "Gangrel":"Savage survivalists close to their Beast, gifted with shapeshifting.",
+      "Malkavian":"Cursed with madness, but gifted with terrible, unerring insight.",
+      "Nosferatu":"Hideously deformed and hidden from mortal sight, masters of secrets.",
+      "Toreador":"Obsessed with beauty and art, hedonistic and endlessly social.",
+      "Tremere":"Blood sorcerers who seized vampiric power through arcane study.",
+      "Ventrue":"Aristocratic leaders and kingmakers, the blue bloods of the Camarilla.",
+      "Lasombra":"Sabbat lords of shadow and ambition, masters of the Abyss.",
+      "Tzimisce":"Ancient flesh-shapers bound fiercely to their homeland.",
+      "Assamite":"A clan of sorcerer-assassins, historically bound from tasting vampire blood.",
+      "Followers of Set":"Serpentine corruptors devoted to an ancient, forbidden god.",
+      "Giovanni":"An insular necromantic merchant family, mercantile and morbid.",
+      "Ravnos":"Wandering illusionists and tricksters, distrusted and nomadic.",
+      "Caitiff":"Clanless vampires, without the blessing or curse of a founding bloodline."
+    },
+    backgroundsExtra:{
+      "Herd":"A group of mortal vessels you feed from regularly, controlled but less tightly than Retainers.",
+      "Haven":"A secure, secret place to rest during the day.",
+      "Mask":"A false identity and paper trail that lets you move through mortal society undetected.",
+      "Mawla":"Another vampire who looks out for you, offering guidance, information, or aid now and then."
+    },
+    powersLabel:"Disciplines",
+    powers:{
+      "Animalism":"Command and communicate with animals, and soothe the Beast within.",
+      "Auspex":"Heightened senses, aura reading, and telepathic perception.",
+      "Celerity":"Supernatural speed and reflexes.",
+      "Dominate":"Bend mortal and vampire minds with a word or a look.",
+      "Fortitude":"Supernatural resilience against pain, injury, and fire.",
+      "Obfuscate":"Cloud the minds of others to go unseen or unnoticed.",
+      "Potence":"Supernatural physical strength.",
+      "Presence":"Inspire awe, love, or dread in those nearby.",
+      "Protean":"Shapeshift the body — claws, mist, wolf-form, and beyond.",
+      "Thaumaturgy":"Ritual blood sorcery practiced chiefly by the Tremere.",
+      "Necromancy":"Commune with, bind, and command the restless dead.",
+      "Obtenebration":"Command the living darkness of the Abyss.",
+      "Vicissitude":"Reshape flesh and bone as though they were clay.",
+      "Serpentis":"Snake-like transformation and a hypnotic, unblinking gaze.",
+      "Chimerstry":"Weave illusions indistinguishable from reality itself.",
+      "Quietus":"An assassin's arts of silent death and creeping poison."
+    },
+    virtues:["Conscience","Self-Control","Courage"],
+    morality:{label:"Humanity", max:10},
+    pools:[{key:"blood", label:"Blood Pool"}],
+    fiveE:{
+      label:"Vampire: The Masquerade (5th Edition)",
+      factions:{
+        "Brujah":"Idealists and iconoclasts whose passion for a cause can just as easily curdle into violence.",
+        "Gangrel":"Savage survivalists who embrace their Beast and prowl the wild, gifted with shapeshifting.",
+        "Malkavian":"Touched by madness and insight in equal measure, seeing truths others cannot.",
+        "Nosferatu":"Hideously deformed and hidden from mortal sight, master information brokers of the night.",
+        "Toreador":"Obsessive aesthetes who need beauty around them and suffer keenly without it.",
+        "Tremere":"Blood sorcerers and former mortal magicians who seized vampiric power through arcane study.",
+        "Ventrue":"Aristocratic rulers with refined but narrow tastes in blood, and iron control over their domains.",
+        "Caitiff":"Clanless vampires without the protection — or curse — of a founding bloodline, treated with suspicion."
+      },
+      subfactions:{
+        "Predator Type":{
+          "Alleycat":"Hunts through intimidation and violence in the streets.",
+          "Sandman":"Feeds on sleeping victims without ever waking them.",
+          "Cleaver":"Maintains a mortal family or double life to feed from and hide behind.",
+          "Farmer":"Feeds only on animals, avoiding human vitae.",
+          "Osiris":"As an object of devotion, feeds from a cult, church, or fans.",
+          "Scene Queen":"Feeds from a subculture or exclusive group in which they enjoy high status.",
+          "Siren":"Feeds by seduction, under the guise of sex.",
+          "Blood Leech":"Feeds from other vampires rather than mortals.",
+          "Consensualist":"Takes blood only with informed consent.",
+          "Bagger":"Acquires preserved or dead blood rather than hunting the living."
+        }
+      },
+      virtues:[],
+      extraTraits:[{key:"bloodPotency", label:"Blood Potency", max:10}],
+      extraText:[{key:"convictions", label:"Convictions"},{key:"touchstones", label:"Touchstones & Anchors"}],
+      pools:[{key:"hunger", label:"Hunger", bad:true, singleValue:true, max:5}],
+      powers:{
+        "Animalism":"Supernatural affinity with and control of animals.",
+        "Auspex":"Extrasensory perception, awareness, and premonitions.",
+        "Blood Sorcery":"The use of one's own Blood to perform ritual magic (Tremere).",
+        "Celerity":"Supernatural quickness and reflexes.",
+        "Dominate":"Mind control practiced through a piercing gaze.",
+        "Fortitude":"Unearthly toughness, resisting even fire and sunlight.",
+        "Obfuscate":"The ability to remain obscure and unseen, even in a crowd.",
+        "Potence":"The Discipline of physical vigor and strength.",
+        "Presence":"The ability to attract, sway, and control emotions.",
+        "Protean":"Shape-changing, from growing claws to melding with the earth.",
+        "Thin-Blood Alchemy":"Mixing blood, emotion, and other ingredients into alchemical effects (Thin-bloods only)."
+      },
+      note:"Clans, in-clan Disciplines, and Predator Types match the V5 corebook exactly. Other clans (Lasombra, Hecata, Ravnos, Banu Haqim, Ministry, Tzimisce, Salubri) and Disciplines (Oblivion, Vicissitude, etc.) come from supplements not referenced here."
+    }
+  },
+  werewolf:{
+    label:"Werewolf: The Apocalypse", factionLabel:"Tribe",
+    factions:{
+      "Black Furies":"An all-female tribe devoted to the Wyld and to righteous, feminine rage.",
+      "Bone Gnawers":"Tribe of the streets and gutters — unglamorous, resourceful survivors.",
+      "Children of Gaia":"Peacemakers who seek balance between Wyrm, Wyld, and Weaver.",
+      "Fianna":"A passionate Celtic tribe of song, drink, poetry, and battle.",
+      "Get of Fenris":"Fierce Norse warriors who prize strength, honor, and endurance.",
+      "Glass Walkers":"An urban tribe that embraces technology and the Weaver's web.",
+      "Red Talons":"Wolf-born purists who despise and distrust humanity.",
+      "Shadow Lords":"A Machiavellian tribe obsessed with power, status, and cunning.",
+      "Silent Striders":"Nomadic storytellers cursed never to rest long in one place.",
+      "Silver Fangs":"A noble but inbred royal tribe, traditional leaders of the Garou Nation.",
+      "Stargazers":"A mystic tribe seeking enlightenment, largely departed to the East.",
+      "Uktena":"Mystics and outcasts versed in secretive and often dark magics.",
+      "Wendigo":"A Native American tribe bearing deep hatred for the wyrm-touched settler world."
+    },
+    subfactions:{
+      "Auspice":{ "Ragabash":"The trickster and scout, born under the no-moon.", "Theurge":"The mystic and spirit-speaker, born under the crescent moon.", "Philodox":"The judge and mediator, born under the half moon.", "Galliard":"The bard and moon-singer, born under the gibbous moon.", "Ahroun":"The warrior, born under the full moon." },
+      "Breed":{ "Homid":"Born and raised as a human before the First Change.", "Metis":"Born of two Garou parents — sterile, and marked by a deformity.", "Lupus":"Born a wolf, raised in the wild before the First Change." }
+    },
+    powersLabel:"Gifts",
+    powers:{
+      "Sense Wyrm":"Detect the corrupting taint of the Wyrm nearby.",
+      "Razor Claws":"Claws sharp enough to rend nearly anything.",
+      "Resist Pain":"Ignore wound penalties for a short time.",
+      "Mother's Touch":"Heal injuries with a gentle touch.",
+      "Falling Touch":"Curse a target with lingering, future misfortune.",
+      "Persuasion":"Words become supernaturally convincing.",
+      "Scent of Running Water":"Erase one's own scent trail entirely.",
+      "Call of the Wyld":"Summon nearby animals to lend aid.",
+      "Truth of Gaia":"Sense whether a statement was a lie.",
+      "Wolf at the Door":"Instill instinctive fear in mundane animals or mortals."
+    },
+    pools:[{key:"rage", label:"Rage"},{key:"gnosis", label:"Gnosis"}],
+    fiveE:{
+      label:"Werewolf: The Apocalypse (5th Edition)",
+      factions:{
+        "Black Furies":"An all-female tribe fighting oppression and unfairness wherever it's found.",
+        "Bone Gnawers":"Tribe of society's castoffs, moving unnoticed among the down-and-out.",
+        "Children of Gaia":"Peacemakers who see themselves as the conscience the Garou need.",
+        "Galestalkers":"Relentless hunters who excel at the pursuit and the kill, bound by their word.",
+        "Ghost Council":"Seekers of practical and spiritual knowledge, trafficking in secrets with spirits and ghosts.",
+        "Glass Walkers":"Urban tribe of cleverness and tools, sympathetic to humanity unlike most Garou.",
+        "Hart Wardens":"Sworn to Stag, guardian spirit of the wild places pledged to their care.",
+        "Red Talons":"Wolf-born purists fighting to protect dwindling wild territory from humanity's expansion.",
+        "Shadow Lords":"Known for power and cunning, seeking dominance within and beyond the Garou Nation.",
+        "Silent Striders":"Nomadic tribe whose arrival is treated as an omen, carriers of rare news and secrets.",
+        "Silver Fangs":"A noble but burdened tribe that claims the mantle of leadership among the Garou."
+      },
+      virtuesLabel:"Renown",
+      virtues:["Glory","Honor","Wisdom"],
+      powers:{
+        "Catfeet":"Grants supernatural balance and agility, and the ability to survive falls from great height.",
+        "Eyes of the Owl":"Grants the ability to see clearly in complete darkness.",
+        "Hare's Leap":"Lets the Garou leap great distances, horizontally and vertically.",
+        "Staredown":"An unyielding gaze that causes humans or animals to cower or submit.",
+        "Penumbral Senses":"Attunes the senses to both the physical realm and the Umbra at once.",
+        "Raging Strike":"Channels Rage directly into devastating blows.",
+        "Sharpened Senses":"Heightens the senses, combining the sharpest traits of wolf and human.",
+        "Spirit of the Fray":"Lets the Garou strike at multiple opponents within reach at once.",
+        "Thwarting the Arrow":"Causes incoming projectiles — arrows, bullets, and more — to waver and miss.",
+        "Jam Technology":"Wreaks havoc on nearby electronics and machinery, causing them to fail.",
+        "Body Shift":"Fine-tuned shapeshifting that reshapes the body without a full form change.",
+        "Tongue of the Beasts":"Grants the ability to speak with and command wild animals.",
+        "Crow's Laughter":"A mocking laugh that shatters a target's composure and self-control.",
+        "Blissful Ignorance":"Forces a target's attention and attacks toward the user, distracting them from others."
+      },
+      pools:[{key:"rage5e", label:"Rage", singleValue:true, max:5}],
+      note:"Tribes (11, not 13 — several classic tribes were merged or retired) and the Native Gifts list (learnable by any Garou) match the W5 corebook. Auspice- and tribe-specific Gifts aren't included — Auspices and Renown are unchanged from classic."
+    }
+  },
+  mage:{
+    label:"Mage: The Ascension", factionLabel:"Tradition / Convention",
+    factions:{
+      "Akashic Brotherhood":"Martial-artist monks pursuing enlightenment through discipline.",
+      "Celestial Chorus":"Mystic faithful who channel divine harmony into magic.",
+      "Cult of Ecstasy":"Seekers of transcendence through sensation, ritual, and excess.",
+      "Dreamspeakers":"Shamans who commune with spirits, ancestors, and the Umbra.",
+      "Euthanatos":"Death-mystics who guide the turning of karma's wheel.",
+      "Order of Hermes":"Structured ceremonial magicians rooted in Western occultism.",
+      "Sons of Ether":"Mad-scientist inventors chasing impossible science.",
+      "Verbena":"Nature-witches wielding primal, blood-and-earth magic.",
+      "Virtual Adepts":"Hacker-mages who reshape reality through information itself.",
+      "Iteration X":"Technocratic cyborgs and machine-perfectionists who see the body as a system to optimize.",
+      "New World Order":"Technocratic controllers of information, perception, and public belief.",
+      "Progenitors":"Technocratic biotechnologists who reshape life itself through genetics and medicine.",
+      "Syndicate":"Technocratic financiers who control the world through economics and influence.",
+      "Void Engineers":"Technocratic explorers who chart and defend the deep unknown, from dimensions to deep space."
+    },
+    backgroundsExtra:{
+      "Arcane":"Makes you difficult to trace, remember, or notice — records blur and witnesses misremember you.",
+      "Node":"Access to a site of raw magical power where you can restore Quintessence or gather Tass.",
+      "Sanctum":"A private laboratory or sanctuary, set apart from consensual reality, for working magic in safety.",
+      "Wonder":"A magic item of your own — Talisman, Fetish, or Device — carrying Sphere Effects of its own.",
+      "Chantry":"A stronghold and library shared with your Tradition or cabal (called a Construct by the Technocracy)."
+    },
+    powersLabel:"Spheres",
+    powers:{
+      "Correspondence":"Manipulate space, distance, and the connections between places.",
+      "Entropy":"Command chance, fate, decay, and probability.",
+      "Forces":"Command raw energy: fire, electricity, gravity, and light.",
+      "Life":"Shape, heal, or twist living tissue.",
+      "Matter":"Transform and control inanimate matter.",
+      "Mind":"Read, project, and influence thoughts and perception.",
+      "Prime":"Manipulate raw magical energy itself.",
+      "Spirit":"Cross into and affect the Umbra and the spirits within it.",
+      "Time":"Perceive, slow, or alter the flow of time."
+    },
+    pools:[{key:"arete", label:"Arete / Enlightenment", max10:true},{key:"quintessence", label:"Quintessence"},{key:"paradox", label:"Paradox", bad:true}],
+    note:"The 9 Traditions and 5 Technocratic Conventions match the Mage 20th Anniversary corebook. The Nine Spheres are shared by both. Disparate factions (Ahl-i-Batin, Hollow Ones, etc.) aren't included here."
+  },
+  hunter:{
+    label:"Hunter: The Reckoning", factionLabel:"Creed",
+    factions:{
+      "Avenger":"Driven to punish evil directly, without hesitation or mercy.",
+      "Defender":"Protects the innocent and helpless from monstrous threats.",
+      "Innocent":"A child who sees monsters exactly as they truly are.",
+      "Judge":"Weighs guilt carefully, then metes out justice.",
+      "Martyr":"Sacrifices self for others without a second thought.",
+      "Redeemer":"Believes even monsters might still be saved.",
+      "Visionary":"Guided forward by prophetic dreams and portents."
+    },
+    powersLabel:"Edges",
+    powers:{
+      "Discern":"Sense supernatural creatures and their true nature.",
+      "Rejuvenate":"Heal wounds through sheer force of conviction.",
+      "Cleave":"Weapons strike true and hard against monsters.",
+      "Blaze":"Set things ablaze through will alone.",
+      "Cloak":"Become unnoticed and easily overlooked.",
+      "Ward":"Raise a protective barrier against evil.",
+      "Illuminate":"See the truth others try desperately to hide."
+    },
+    virtues:["Zeal","Vision","Mercy"],
+    morality:{label:"Humanity", max:10},
+    pools:[{key:"conviction", label:"Conviction"}],
+    note:"Each Creed's real Edges are drawn from a path tied to one of three Virtues (Zeal, Vision, or Mercy) — the powers listed here are a simplified stand-in for that path system.",
+    fiveE:{
+      label:"Hunter: The Reckoning (5th Edition)",
+      factions:{
+        "Faithful":"Draws on religious or spiritual conviction as a weapon against the supernatural.",
+        "Inquisitive":"Seeks knowledge and understanding of the supernatural over outright destruction.",
+        "Martial":"Favors direct, combative, even violent approaches to the Hunt.",
+        "Underground":"Opposes the occult through countercultures, criminal proximity, and street-level subterfuge.",
+        "Entrepreneurial":"Brings an innovation-minded, resourceful approach, turning monster-hunting into a craft."
+      },
+      subfactions:{
+        "Drive":{
+          "Redemption":"Driven to best the quarry in some kind of direct challenge.",
+          "Envy":"Wants the advantages monsters have, whatever the cost.",
+          "Vengeance":"The quarry hurt the Hunter or someone close to them — the scales must be balanced.",
+          "Atonement":"Once knowingly or unknowingly aided a monster, and now seeks to atone.",
+          "Oath":"Has made an unbreakable pledge against the creatures of the night.",
+          "Greed":"Wants what a supernatural foe has, and considers it unjust that they profit by monstrosity.",
+          "Pride":"Needs to prove themselves against beings handed powers they never deserved.",
+          "Curiosity":"Insatiably driven to learn everything about their quarry."
+        }
+      },
+      virtues:[],
+      powers:{
+        "Arsenal":"Access to weapons and equipment through a personal cache or trusted contacts.",
+        "Fleet":"Provides a vehicle suited to the situation at hand.",
+        "Ordnance":"Supplies explosives or other specialized destructive devices.",
+        "Improvised Gear":"Turns ordinary items into short-lived, surprisingly effective equipment.",
+        "Global Access":"A worldwide network of contacts for money, transport, and information.",
+        "Drone Jockey":"Expert control of a top-tier surveillance or security drone.",
+        "Library":"A deep well of research on the supernatural, from musty tomes to encrypted databases.",
+        "Beast Whisperer":"Understands and commands the loyalty of animals.",
+        "Sense the Unnatural":"Uses an object of focus to detect nearby supernatural creatures.",
+        "Repel the Unnatural":"Uses an object of focus to repel and terrify supernatural creatures.",
+        "Thwart the Unnatural":"Uses an object of focus to interfere with a supernatural creature's powers."
+      },
+      pools:[{key:"desperation", label:"Desperation", singleValue:true, max:5},{key:"danger", label:"Danger", bad:true, singleValue:true, max:5}],
+      note:"Creeds, Drive, Edges, and the Desperation/Danger mechanic all match the Hunter 5e corebook."
+    }
+  },
+  changeling:{
+    label:"Changeling: The Dreaming", factionLabel:"Kith",
+    factions:{
+      "Boggan":"Hardworking, fiercely loyal domestic fae craftsfolk.",
+      "Clurichaun":"Irish bardic tricksters who love music, storytelling, and a good brawl.",
+      "Eshu":"Wandering storytellers said to bend fate with a tale.",
+      "Nocker":"Brilliant, foul-tempered fae inventors.",
+      "Piskie":"Wide-eyed, nomadic wanderers who rarely stay anywhere for long.",
+      "Pooka":"Tricksters cursed to lie, shape-shifting into animal form.",
+      "Redcap":"Savage, gluttonous fae who feed on fear itself.",
+      "Satyr":"Passionate revelers devoted to pleasure and Glamour.",
+      "Selkie":"Seal-folk bound eternally to the sea.",
+      "Arcadian Sidhe":"Noble fae returned from Arcadia, beautiful and steeped in ancient grudges and high status.",
+      "Autumn Sidhe":"Sidhe who never left Earth during the Shattering, more world-worn than their Arcadian kin.",
+      "Sluagh":"Secretive fae of shadow who whisper forbidden truths.",
+      "Troll":"Honorable, towering warriors sworn to sacred duty."
+    },
+    subfactions:{
+      "Seeming":{ "Childling":"A young changeling, closer to Glamour but less worldly.", "Wilder":"A changeling in the prime of fae adolescence and vigor.", "Grump":"An elder changeling, wise but nearer to Banality." },
+      "Court":{ "Seelie":"Bound by honor, tradition, and the old fae virtues.", "Unseelie":"Free of tradition's chains, prizing passion and freedom." }
+    },
+    backgroundsExtra:{
+      "Chimera":"Chimerical items or companions — things made real by Glamour and belief.",
+      "Holdings":"Stewardship of a freehold, providing a steady supply of Glamour along with real obligations to protect it."
+    },
+    powersLabel:"Arts",
+    powers:{
+      "Autumn":"The fearsome magic of the turning from light into darkness, oldest of the seasonal Arts.",
+      "Chicanery":"Bends perception and memory, cloaked by the Mists from the mundane world.",
+      "Chronos":"Manipulates the perception and flow of time.",
+      "Contract":"Binds oaths and promises with the force of fae magic.",
+      "Dragon's Ire":"Channels the wrath and power of dragons — one of the rarest Arts.",
+      "Legerdemain":"Molds and sculpts Glamour to manipulate objects, like magical sleight of hand.",
+      "Metamorphosis":"Reshapes the changeling's own body, or another's.",
+      "Naming":"Draws power from a being's True Name to reveal truths or set them on a path.",
+      "Oneiromancy":"Reaches through dreams to touch the Dreaming and those who sleep.",
+      "Primal":"Channels the raw, elemental substance of the world itself.",
+      "Pyretics":"Commands fire, which consumes, purifies, protects, and makes new.",
+      "Skycraft":"Ancient and rare command over wind and thunder.",
+      "Soothsay":"Divination and interaction with Dan, the fae's woven thread of fate.",
+      "Sovereign":"Forces others to obey, or at least observe, the wielder's authority.",
+      "Spring":"Channels vibrant optimism, new growth, and protection.",
+      "Summer":"Harnesses fire, passion, and the height of Glamour, prized by the Seelie Court.",
+      "Wayfare":"The Art of swift and clever travel.",
+      "Winter":"Harsh magic of frozen lakes, endless nights, and bitter winds."
+    },
+    pools:[{key:"glamour", label:"Glamour"},{key:"banality", label:"Banality", bad:true}],
+    note:"Kiths, Arts, Realms, and Courts match the Changeling 20th Anniversary corebook. Nunnehi and Inanimae (non-European fae) are covered in that book but not included here.",
+    secondaryPowers:{
+      label:"Realms",
+      note:"Realms define what an Art can affect. A dot in a Realm lets your Arts reach that category of target.",
+      items:{
+        "Actor":"Affects living beings — people and creatures — reshaping how they appear or behave.",
+        "Fae":"Affects fae themselves and chimerical constructs directly.",
+        "Nature":"Affects plants, animals, weather, and the natural world.",
+        "Prop":"Affects inanimate objects and constructed items.",
+        "Scene":"Affects an area or environment as a whole.",
+        "Time":"Affects the flow and perception of time itself."
+      }
+    }
+  },
+  mummy:{
+    label:"Mummy: The Resurrection", factionLabel:"Guild / Amenti",
+    factions:{
+      "Amenti":"An awakened, undying servant of an ancient Egyptian god.",
+      "Guild of past life":"A mortal guild or cult that once served the mummy in life.",
+      "Independent":"A resurrected soul with no living guild or patron left."
+    },
+    powersLabel:"Hekau (Rites & Spells)",
+    powers:{
+      "Rite of Return":"The ritual by which the mummy is called back from death.",
+      "Words of Ren":"Speak the secret name of a thing to command it.",
+      "Weighing of the Heart":"Judge the moral balance of Ka and Ba within a soul."
+    },
+    morality:{label:"Balance (Ka / Ba)", max:10},
+    pools:[{key:"sekhem", label:"Sekhem"}]
+  },
+  wraith:{
+    label:"Wraith: The Oblivion", factionLabel:"Guild",
+    factions:{
+      "Harbingers":"Masters of Argos, the Arcanos of long-distance travel through the Shadowlands.",
+      "Pardoners":"Wrestle with other wraiths' Shadows using Castigation, seeking redemption for the guilty.",
+      "Proctors":"Use Embody to manifest physically in the Skinlands among the living.",
+      "Oracles":"Glimpse fate and the future through Fatalism.",
+      "Alchemists":"Practitioners of Flux, the Arcanos of decay and reconstruction.",
+      "Artificers":"Possess and animate machinery and computers through Inhabit.",
+      "Solicitors":"Create and remove desires in others using Intimation.",
+      "Chanteurs":"Bards who use Keening, the songs of the dead, to stir emotion and Pathos.",
+      "Monitors":"Work with the Fetters that bind wraiths to the living world via Lifeweb.",
+      "Mnemoi":"Guardians and manipulators of memory through Mnemosynis.",
+      "Masquers":"Reshape their own plasm and appearance using Moliate.",
+      "Spooks":"Exert physical force in the lands of the living through Outrage.",
+      "Haunters":"Create ghastly hauntings and effects with Pandemonium.",
+      "Sandmen":"Walk through dreams and the sleeping minds of the living using Phantasm.",
+      "Puppeteers":"Possess the living through Puppetry.",
+      "Usurers":"Manipulate vital energies and life-force through Usury."
+    },
+    backgroundsExtra:{
+      "Haunt":"A place in the Shadowlands tied to you, serving as home, sanctuary, and a place to face your Shadow in privacy.",
+      "Eidolon":"Spiritual fortitude — a special potential to resist the temptations and assaults of your own Shadow.",
+      "Relic":"An object from the Skinlands that persisted into the Shadowlands on the strength of the emotion invested in it."
+    },
+    powersLabel:"Arcanoi",
+    powers:{
+      "Argos":"The Arcanos of travel through the Shadowlands and beyond.",
+      "Castigation":"Allows a wraith to wrestle with another's Shadow.",
+      "Embody":"Lets a wraith manifest physically in the Skinlands.",
+      "Fatalism":"Allows a wraith a glimpse at Fate.",
+      "Flux":"The Arcanos of decay and reconstruction.",
+      "Inhabit":"Lets wraiths possess machinery and computers.",
+      "Intimation":"The Arcanos of creating and removing desires.",
+      "Keening":"The songs of the dead, stirring emotion and Pathos.",
+      "Lifeweb":"The Arcanos of working with Fetters.",
+      "Mnemosynis":"The Arcanos of memory.",
+      "Moliate":"Allows a wraith to reshape their own plasm.",
+      "Outrage":"Permits a wraith to exert force in the lands of the living.",
+      "Pandemonium":"Creates all manner of ghastly effects.",
+      "Phantasm":"Allows a wraith to work with dreams.",
+      "Puppetry":"The Arcanos of possession.",
+      "Usury":"Lets a wraith manipulate vital energies."
+    },
+    virtues:[],
+    extraTraits:[{key:"corpus", label:"Corpus", max:10}],
+    extraText:[{key:"passions", label:"Passions"},{key:"fetters", label:"Fetters"}],
+    pools:[{key:"pathos", label:"Pathos"},{key:"angst", label:"Angst", bad:true}],
+    note:"Guilds and their signature Arcanoi, plus Corpus/Pathos/Angst, match the Wraith 20th Anniversary corebook. Corpus is a single pool (starting at 10) rather than a 7-box Health track — use the Extra Trait above and treat the Health tab as optional for Wraith characters."
+  },
+  immortal:{
+    label:"Immortal: The Gathering (5th Edition)", factionLabel:"Archetype",
+    factions:{
+      "Actor":"Leaves as little trace as possible, believing mortals are safer never knowing Immortals exist.",
+      "Delusional Guru":"Believes themselves above all other life and seeks followers to serve them.",
+      "Novelty Seeker":"Has all of eternity to try every profession, hobby, and personality there is.",
+      "Reluctant Immortal":"Never wanted eternal life and yearns for a small, safe, ordinary existence."
+    },
+    subfactions:{
+      "Stage of Life":{
+        "Rebirth":"Recently created a new Identity, with few connections yet. Desolation starts at 4.",
+        "Stability":"In the prime of their current Identity, fully embedded in mortal life. Desolation starts at 0.",
+        "Subsidence":"Can see the end of this Identity approaching and is savoring what remains. Desolation starts at 2.",
+        "Moratorium":"Between Identities, with no fixed persona or human Anchors yet. Desolation starts at 6."
+      }
+    },
+    backgroundsExtra:{
+      "Haven":"A secure, secret place to rest and keep your possessions safe.",
+      "Mask":"A false identity and paper trail that lets you move through mortal, bureaucratic society undetected.",
+      "Mawla":"Another Immortal who looks out for you — an occasional friend, ally, or mentor.",
+      "Loresheet":"A documented connection to specific Immortal lore, history, or a notable figure from the Gathering's past."
+    },
+    powersLabel:"Quickening Feats",
+    powers:{
+      "Bodily Stability":"No longer ages or suffers permanent harm from conventional injury.",
+      "Sustenance":"Needs far less food, water, and air than an ordinary human.",
+      "Regeneration":"Heals wounds and Aggravated damage far faster than a mortal.",
+      "Unity of Essence":"Mind, spirit, and body are bound into an unchangeable whole — immune to possession or memory theft.",
+      "Recall":"Perfect memory of everything since the First Death, plus echoes of absorbed Quickenings.",
+      "Sense Quickening":"Always senses nearby Immortals and holy ground.",
+      "Empower Blade":"A favored weapon grows resistant to harm and strikes truer over time.",
+      "The Last":"An uncanny, unreliable sixth sense for insight into living things nearby.",
+      "Knit Wounds":"Focuses the Quickening to heal Superficial Health damage rapidly.",
+      "Vital Surge":"Pushes the body beyond mortal limits for a burst of physical power.",
+      "Powerful Strike":"Charges a blade with the Quickening to deal devastating extra damage.",
+      "Restoration":"Heals Aggravated Health damage and can regrow lost body parts.",
+      "A Kind of Magic":"Develops a supernatural ability that mimics another creature's power.",
+      "Eerie Perception":"Superhuman, uncomfortably psychic insight and awareness.",
+      "Sense Life":"Senses all life — and un-life — nearby, and tells Immortals apart.",
+      "Eternal Preservation":"No longer needs food, water, sleep, or air at all, and gains extra Health.",
+      "Quickening Throe":"Assaults another's mind directly with the force of the Quickening.",
+      "Shield Mind":"Reflexively resists mind control, illusions, and emotional manipulation.",
+      "Summon Blade":"Calls an empowered blade to hand from a short distance, or from nowhere.",
+      "Absorb Life":"Drains life-force and magical energy from those nearby to heal or harm."
+    },
+    virtues:[],
+    extraTraits:[{key:"quickeningRating", label:"Quickening Rating", max:10}],
+    extraText:[{key:"principles", label:"Principles"},{key:"anchors", label:"Anchors"}],
+    morality:{label:"Desolation", max:10, bad:true, startByStage:{Rebirth:4, Stability:0, Subsidence:2, Moratorium:6}},
+    pools:[{key:"urge", label:"Urge", bad:true}],
+    note:"Built from Immortal: The Gathering 5th Edition (a Highlander-inspired fan sourcebook for V5). Basic Feats (through The Last) are known automatically; Lesser and Greater Feats unlock at higher Quickening Rating."
+  },
+  mortal:{
+    label:"Mortal / Sleeper", factionLabel:"Background",
+    factions:{
+      "Civilian":"An ordinary person, unaware of the world of darkness.",
+      "Law Enforcement":"Police, detective, or federal agent.",
+      "Occultist":"A mortal scholar or dabbler in the supernatural.",
+      "Criminal":"Lives on the wrong side of the law."
+    },
+    powersLabel:"Notes",
+    powers:{},
+    morality:{label:"Humanity", max:10},
+    pools:[]
+  }
+};
+
+const MERITS = [
+  {name:"Catlike Balance", cost:1, desc:"Rarely lose footing; fall and land gracefully."},
+  {name:"Common Sense", cost:1, desc:"An inner voice warns against truly foolish plans."},
+  {name:"Daredevil", cost:3, desc:"Thrives on danger, gaining an edge when reckless."},
+  {name:"Iron Will", cost:3, desc:"Nearly impossible to dominate or mentally control."},
+  {name:"Light Sleeper", cost:2, desc:"Wakes instantly at the slightest disturbance."},
+  {name:"Natural Linguist", cost:2, desc:"Picks up new languages with unusual ease."},
+  {name:"Eidetic Memory", cost:2, desc:"Perfect recall of anything seen or read."},
+  {name:"Medium", cost:2, desc:"Can perceive and speak with the restless dead."},
+  {name:"True Faith", cost:7, desc:"Wields the rare and terrifying power of genuine faith."},
+  {name:"Beautiful", cost:2, desc:"Add one extra die to appropriate Social dice pools."},
+  {name:"Stunning", cost:4, desc:"Add two extra dice to appropriate Social dice pools."},
+  {name:"Bloodhound", cost:1, desc:"Can identify a person or their state by scent alone."},
+  {name:"Iron Gullet", cost:2, desc:"Can stomach cold, rancid, or otherwise spoiled fare that would sicken most."},
+  {name:"Bond Resistance", cost:1, desc:"Resists control or influence over one's loyalties; up to 3 levels, each adding a die to resist."},
+  {name:"Unbondable", cost:5, desc:"Cannot be bound, blood-bonded, or otherwise permanently subjugated by another's will."},
+  {name:"High Pain Tolerance", cost:2, desc:"Shrugs off pain that would stagger most people."},
+  {name:"Calm Heart", cost:2, desc:"Rarely provoked into rash or violent action."},
+  {name:"Danger Sense", cost:2, desc:"An instinctive early warning before danger strikes."},
+  {name:"Concentration", cost:1, desc:"Impossible to distract once focused on a task."},
+  {name:"Sharpshooter", cost:3, desc:"Trained precision with ranged weapons, even at range or under pressure."},
+  {name:"Acute Senses", cost:3, desc:"Unusually sharp physical senses; reduces Perception-based roll difficulty (1 point for a single sense, 3 for all five). (Mage)"},
+  {name:"Dark Triad", cost:3, desc:"A charming blend of narcissism and manipulation that draws people to follow your lead, even against their own interests. (Mage)"},
+  {name:"Language", cost:1, desc:"Fluency in one additional language beyond your native tongue; each dot is a separate language. (Mage)"},
+  {name:"Ties", cost:3, desc:"Connections and goodwill within a specific community or organization who'll do you the occasional favor. (Mage)"},
+  {name:"Too Tough to Die", cost:5, desc:"Survives wounds and physical punishment that would kill an ordinary person. (Mage)"},
+  {name:"Umbral Affinity", cost:4, desc:"A natural rapport with the spirit world, making travel and orientation there easier. (Mage)"},
+  {name:"True Love", cost:1, desc:"A true love whose memory gives you strength — automatic success on Willpower rolls made to protect or reach them. (Changeling)"},
+  {name:"Trusty Companion", cost:4, desc:"Your steadfast presence bolsters the Willpower of your companions. (Changeling)"},
+  {name:"Soul of the Muse", cost:4, desc:"Your presence inspires nearby creators to do their best work. (Changeling)"}
+];
+const FLAWS = [
+  {name:"Amnesia", cost:3, desc:"Missing memories from a period of the character's life."},
+  {name:"Deformity", cost:2, desc:"A physical deformity that draws stares and comment."},
+  {name:"Enemy", cost:3, desc:"Someone actively hunts, hates, or hunts down the character."},
+  {name:"Nightmares", cost:2, desc:"Sleep is filled with disturbing, exhausting dreams."},
+  {name:"Short Fuse", cost:1, desc:"Quick to lose one's temper."},
+  {name:"Soft-Hearted", cost:1, desc:"Finds it hard to act against the innocent."},
+  {name:"Vengeful", cost:2, desc:"Cannot let insults or wrongs go unanswered."},
+  {name:"Weak-Willed", cost:2, desc:"Easily led, pressured, or manipulated."},
+  {name:"Ugly", cost:1, desc:"Lose one die from all relevant Social dice pools."},
+  {name:"Repulsive", cost:2, desc:"Lose two dice from all relevant Social dice pools."},
+  {name:"Archaic", cost:2, desc:"Hasn't adapted to the present; cannot meaningfully use modern technology."},
+  {name:"Living in the Past", cost:1, desc:"Holds one or more seriously outdated beliefs, odious to many in the modern day."},
+  {name:"Addiction", cost:1, desc:"A dependency on a specific substance; suffers a penalty when it's been too long since the last dose."},
+  {name:"Bond Junkie", cost:1, desc:"Finds any bond or hold over them sweeter and harder to resist than most would."},
+  {name:"Stake Bait / Fatal Flaw", cost:2, desc:"A specific, ordinary-seeming method of harm is disproportionately dangerous or lethal to this character."},
+  {name:"Folkloric Bane", cost:1, desc:"Takes serious, aggravated-style harm from a specific traditional weakness (silver, holy water, sunlight, etc.)."},
+  {name:"Folkloric Block", cost:1, desc:"Must hesitate or spend Willpower to overcome a specific traditional ward or taboo (thresholds, running water, holy symbols, etc.)."},
+  {name:"Prey Exclusion", cost:1, desc:"Refuses to prey on, harm, or feed from a specific class of target, whatever the cost."},
+  {name:"Stigmata", cost:1, desc:"Begins to bleed or manifest visible marks under stress or at a specific trigger, drawing attention."},
+  {name:"Dark Secret", cost:1, desc:"A hidden truth that would cause serious harm to the character's life or standing if revealed."},
+  {name:"Deranged", cost:3, desc:"A serious mental derangement that colors your behavior and choices. (Mage)"},
+  {name:"Echoes", cost:2, desc:"Your supernatural workings leave lingering traces a sufficiently skilled observer can detect afterward. (Mage)"},
+  {name:"Caern Pariah", cost:1, desc:"Unwelcome at every caern in your territory — must pay dearly or resort to stealth to gain access. (Werewolf)"},
+  {name:"Moon-Thrall", cost:2, desc:"The moon has undue sway over you, forcing a change of form the first time you see it each night. (Werewolf)"},
+  {name:"Crone's Curse", cost:2, desc:"Aged well past your prime by a curse or circumstance — one fewer Health box than normal. (Werewolf)"}
+];
+
+const HEALTH_LABELS = ["Bruised","Hurt","Injured","Wounded","Mauled","Crippled","Incapacitated"];
+const HEALTH_PENALTY = ["—","-1","-1","-2","-2","-5","Incap."];
+
+const UNVERIFIED_CHARGEN_NOTE = "These numbers are general Storyteller-system defaults (commonly Attributes 7/5/3, Abilities 13/9/5, Backgrounds 5, Virtues 7) and haven't been checked against this line's corebook. Confirm against your own book if precision matters.";
+const UNVERIFIED_XP_NOTE = "This chart is the general classic Storyteller-system baseline (Attribute × 4, Ability × 2, New Ability 3, Willpower × 1) and hasn't been checked against this line's corebook. Confirm against your own book if precision matters.";
+const VERIFIED_TAG = `<span style="color:var(--good); font-weight:bold;">✓ Matches the corebook</span>`;
+const UNVERIFIED_TAG = `<span style="color:var(--blood); font-weight:bold;">⚠ Unverified — general defaults</span>`;
+
+const CHARGEN_NOTES = {
+  vampire_classic: {
+    verified:false,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Clan, Nature, and Demeanor."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5. No Ability above 3 at creation."},
+      {title:"Advantages", desc:"Backgrounds: 5 dots. Virtues: 7 bonus dots on top of the 1 free dot in each."},
+      {title:"Finishing Touches", desc:"Willpower starts equal to Courage. Humanity starts equal to Conscience + Self-Control. Spend 15 freebie points."}
+    ]
+  },
+  vampire_5e: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Ambition, Desire, and Touchstones."},
+      {title:"Clan & Sire", desc:"Pick your Clan. Note your sire and sect on the Relationship Map."},
+      {title:"Disciplines", desc:"Choose 2 of your Clan Disciplines: 2 dots in one, 1 in the other. Caitiff choose any two; Thin-bloods have none."},
+      {title:"Attributes", desc:"Take one Attribute at 4, three at 3, four at 2, one at 1. Health = Stamina + 3. Willpower = Composure + Resolve."},
+      {title:"Predator Type", desc:"Pick a Predator Type: add its listed specialty, +1 dot to a listed Discipline, and any Advantages/Flaws it grants."},
+      {title:"Skills", desc:"Choose a spread: Jack of All Trades (1 at 3, 8 at 2, 10 at 1), Balanced (3 at 3, 5 at 2, 7 at 1), or Specialist (1 at 4, 3 at 3, 3 at 2, 3 at 1)."},
+      {title:"Advantages", desc:"Spend 7 points on Merits, take 2 points of Flaws (plus any from your Predator Type). Thin-bloods take 1–3 Thin-Blood Merits and matching Flaws."}
+    ]
+  },
+  werewolf_classic: {
+    verified:false,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Breed, Auspice, Tribe, Nature, and Demeanor."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5."},
+      {title:"Advantages", desc:"Backgrounds: 5 dots."},
+      {title:"Finishing Touches", desc:"Rage is set by Auspice, Gnosis by Breed, and Willpower by Auspice."}
+    ]
+  },
+  werewolf_5e: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose Concept, Auspice, and Tribe."},
+      {title:"Attributes", desc:"Take one Attribute at 4, three at 3, four at 2, one at 1. Health = Stamina + 3. Willpower = Composure + Resolve."},
+      {title:"Skills", desc:"Choose a spread, same options as V5."},
+      {title:"Advantages", desc:"Spend 7 points on Merits, take 2 points of Flaws."},
+      {title:"Renown", desc:"Assign 2 dots of Renown matching your tribe's Patron Spirit, plus 1 dot of another Renown type."},
+      {title:"Gifts & Rite", desc:"Choose 3 Gifts — one Native, one Auspice, one Tribe — and one Rite."},
+      {title:"Touchstones", desc:"Choose your Touchstones."}
+    ]
+  },
+  mage_classic: {
+    verified:true,
+    steps:[
+      {title:"Concept & Identity", desc:"Choose concept, Affiliation (Tradition/Convention), Essence, and archetypes (Nature/Demeanor)."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5. No Ability above 3 at this stage. Check the expanded ability list (Awareness, Do, Cosmology, etc.) — add any you need via custom-ability."},
+      {title:"Advantages", desc:"Choose Backgrounds (7 dots). Define your focus: paradigm, practice, and instruments."},
+      {title:"Finishing Touches", desc:"Record Spheres (6 dots, first dot into your Affinity Sphere), Arete (1), Willpower (5), Quintessence (= Avatar rating), Paradox (0). Spend 15 freebie points."}
+    ]
+  },
+  hunter_classic: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Creed, Nature, and Demeanor."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 6/4/3 — not the usual 7/5/3. One free dot in each already applied."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 11/7/4. No Ability above 3 at this stage."},
+      {title:"Advantages", desc:"Backgrounds: 5 dots. Virtues (Zeal/Vision/Mercy): 3 bonus dots. Edges are chosen according to your Virtue allocations."},
+      {title:"Last Touches", desc:"Willpower starts at a flat 3 for every Hunter. Starting Conviction is set by Creed (usually 3–4)."}
+    ]
+  },
+  hunter_5e: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose Concept, Ambition, Desire, and Touchstones."},
+      {title:"Creed & Drive", desc:"Choose your Creed and your Drive."},
+      {title:"Attributes", desc:"Take one Attribute at 4, three at 3, four at 2, one at 1. Health = Stamina + 3. Willpower = Composure + Resolve."},
+      {title:"Skills", desc:"Choose a spread, same options as V5."},
+      {title:"Advantages", desc:"Spend 7 points on Merits, take 2 points of Flaws. Choose 2 Edges, or 1 Edge and 2 Perks."}
+    ]
+  },
+  changeling_classic: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Kith, Court, Legacy, Seeming, and House (Sidhe only)."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5. Changeling swaps two names: Kenning replaces Dodge (Talent), Gremayre replaces Occult (Knowledge) — add via custom-ability if you want them by name."},
+      {title:"Advantages", desc:"Choose Backgrounds (5 dots), Arts (3 dots), and Realms (5 dots — tracked separately from Arts on this sheet)."},
+      {title:"Tempers", desc:"Record starting Willpower (4), Glamour (4), and Banality (3); adjust for your Seeming."},
+      {title:"Birthrights & Frailties", desc:"Apply your Kith's Trait adjustments and special systems."},
+      {title:"Freebie Points", desc:"Spend 15 freebie points."}
+    ]
+  },
+  wraith_classic: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Nature, Demeanor, how you died, and why you're still here."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5. Wraith adds a second Talent, Awareness (psychic perception, distinct from Alertness) — add it via custom-ability."},
+      {title:"Advantages", desc:"Choose Arcanoi (5 dots), Backgrounds (7 dots), Passions (10 dots), and Fetters (10 dots)."},
+      {title:"Finishing Touches", desc:"Record Corpus (10 — see the Extra Trait on the Pools tab), Pathos (5 + Memoriam), and Willpower (5). Spend freebie points."},
+      {title:"Shadow Creation", desc:"Build your character's Shadow (dark side) per the corebook's Shadow chapter."}
+    ]
+  },
+  mummy_classic: {
+    verified:false,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Guild/Amenti, Nature, and Demeanor."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5."},
+      {title:"Advantages", desc:"Backgrounds: 5 dots."},
+      {title:"Finishing Touches", desc:"Sekhem and Balance starting values vary by concept and Guild — set with your Storyteller."}
+    ]
+  },
+  immortal_5e: {
+    verified:true,
+    steps:[
+      {title:"Concept", desc:"Choose concept, your mortal First Life, and an Archetype."},
+      {title:"Sea of Time", desc:"Choose your age — Fresh, Young, or Respected. Sets starting Quickening Rating and may cost XP or add bonus Advantages/Flaws for older characters."},
+      {title:"Attributes", desc:"Take one Attribute at 4, three at 3, four at 2, one at 1. Health = Stamina + 3. Willpower = Composure + Resolve."},
+      {title:"Skills", desc:"Choose a spread, same options as V5."},
+      {title:"Advantages", desc:"Spend 7 points on Merits, take 2 points of Flaws."},
+      {title:"Stage of Life", desc:"Choose Rebirth, Stability, Subsidence, or Moratorium. Sets starting Desolation: 4, 0, 2, or 6 respectively."},
+      {title:"Connections", desc:"Choose Principles (0–3) and Anchors (0–3); decide your character's empowered blade."}
+    ]
+  },
+  mortal_classic: {
+    verified:false,
+    steps:[
+      {title:"Concept", desc:"Choose concept, Nature, Demeanor, and occupation."},
+      {title:"Attributes", desc:"Prioritize Physical/Social/Mental at 7/5/3."},
+      {title:"Abilities", desc:"Prioritize Talents/Skills/Knowledges at 13/9/5."},
+      {title:"Finishing Touches", desc:"No supernatural Advantages. Willpower and Backgrounds are set at your Storyteller's discretion."}
+    ]
+  }
+};
+
+function chargenKey(){
+  if(state.splat==="immortal") return "immortal_5e";
+  if(state.edition==="5e" && hasFiveE()) return state.splat+"_5e";
+  return state.splat+"_classic";
+}
+
+const XP_COSTS = {
+  vampire_classic:{verified:false, rows:[
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Ability","3"],
+    ["Discipline (in-clan)","Current rating × 5"],
+    ["Discipline (out-of-clan)","Current rating × 7"],
+    ["Background","Current rating × 3 (Storyteller's option)"],
+    ["Virtue","Current rating × 2"],
+    ["Willpower","Current rating"],
+    ["Humanity / Path","Current rating × 2"]
+  ]},
+  vampire_5e:{verified:true, rows:[
+    ["Attribute","New level × 5"],
+    ["Skill","New level × 3"],
+    ["New Specialty","3"],
+    ["Clan Discipline","New level × 5"],
+    ["Other Discipline","New level × 7"],
+    ["Caitiff Discipline","New level × 6"],
+    ["Blood Sorcery Ritual","Ritual level × 3"],
+    ["Thin-Blood Formula","Formula level × 3"],
+    ["Advantage (Merit)","3 per dot"],
+    ["Blood Potency","New level × 10"]
+  ]},
+  werewolf_classic:{verified:false, rows:[
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Ability","3"],
+    ["Gift","Current Rank × 3 (more if learned outside your usual access)"],
+    ["Background","Current rating × 2 (Storyteller's option)"],
+    ["Rage","Current rating"],
+    ["Gnosis","Current rating × 2"],
+    ["Willpower","Current rating"]
+  ]},
+  werewolf_5e:{verified:true, rows:[
+    ["Attribute","New level × 5"],
+    ["Skill","New level × 3"],
+    ["New Specialty","3"],
+    ["Renown","New level × 5"],
+    ["Advantage (Merit)","3 per dot"],
+    ["New Gift","New Gift's amount × 2"],
+    ["New Rite","5"],
+    ["Caern Value","New level × 5"]
+  ]},
+  mage_classic:{verified:true, rows:[
+    ["New Ability","3"],
+    ["Ability (existing)","Current rating × 2"],
+    ["Attribute","Current rating × 4"],
+    ["New Sphere","10"],
+    ["Affinity Sphere","Current rating × 7"],
+    ["Other Sphere","Current rating × 8"],
+    ["Arete","Current rating × 8"],
+    ["Background","Current rating × 3 (Storyteller's option; ×6 for double-cost Backgrounds)"],
+    ["Willpower","Current rating"]
+  ]},
+  hunter_classic:{verified:true, rows:[
+    ["New Ability","3"],
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["Willpower","Current rating"]
+  ], note:"Conviction and Edges aren't bought with experience in this book — Conviction shifts through play, and Edges follow your Virtue milestones, at the Storyteller's discretion."},
+  hunter_5e:{verified:true, rows:[
+    ["Attribute","New level × 5"],
+    ["Skill","New level × 3"],
+    ["Specialty","3"],
+    ["Edge","6"],
+    ["Perk","3"],
+    ["Advantage (Merit)","3 per dot"]
+  ]},
+  changeling_classic:{verified:true, rows:[
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Ability","3"],
+    ["Art (existing)","Current rating × 4"],
+    ["New Art","7"],
+    ["Realm (existing)","Current rating × 3"],
+    ["New Realm","5"],
+    ["Willpower","Current rating × 2"],
+    ["Glamour","Current rating × 3"]
+  ]},
+  wraith_classic:{verified:true, rows:[
+    ["Attribute","Current rating × 4"],
+    ["New Ability","3"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Arcanos","7"],
+    ["Arcanos (existing)","Current rating × 3"],
+    ["Willpower","Current rating"],
+    ["Passion, Fetter, or Background","Special — Storyteller permission required"]
+  ]},
+  mummy_classic:{verified:false, rows:[
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Ability","3"],
+    ["Background","Current rating × 2–3 (Storyteller's option)"],
+    ["Willpower","Current rating"],
+    ["Hekau / Sekhem","Varies — set with your Storyteller"]
+  ]},
+  immortal_5e:{verified:true, rows:[
+    ["Attribute","New level × 5"],
+    ["Skill","New level × 3"],
+    ["Specialty","3"],
+    ["Advantage (Merit)","3 per dot"],
+    ["Quickening Rating","New level² — paid with Quickening XP (QXP), never regular XP"]
+  ], note:"Immortals cannot gain Humanity, Blood Potency, Disciplines, or Blood Sorcery/Alchemy through experience. QXP is earned only by absorbing another Immortal's Quickening, and can only be spent on Quickening Rating."},
+  mortal_classic:{verified:false, rows:[
+    ["Attribute","Current rating × 4"],
+    ["Ability (existing)","Current rating × 2"],
+    ["New Ability","3"],
+    ["Willpower","Current rating"]
+  ]}
+};
+
+const EQUIPMENT_PRESETS = [
+  {category:"Melee", name:"Unarmed Strike", rating:"Str (bashing)", notes:"No weapon needed."},
+  {category:"Melee", name:"Knife", rating:"Str+1 (lethal)", notes:"Small and easy to conceal."},
+  {category:"Melee", name:"Baseball Bat", rating:"Str+2 (bashing)", notes:"Common improvised weapon."},
+  {category:"Melee", name:"Fire Axe", rating:"Str+3 (lethal)", notes:"Heavy and slow to swing."},
+  {category:"Melee", name:"Sword", rating:"Str+2 (lethal)", notes:"Benefits from the Melee ability."},
+  {category:"Ranged", name:"Light Pistol (.22/.38)", rating:"3 (lethal)", notes:"Easy to conceal."},
+  {category:"Ranged", name:"Heavy Pistol (.45/9mm)", rating:"4 (lethal)", notes:"Standard sidearm."},
+  {category:"Ranged", name:"Shotgun", rating:"6 (lethal)", notes:"Devastating at close range."},
+  {category:"Ranged", name:"Submachine Gun", rating:"5 (lethal)", notes:"High rate of fire."},
+  {category:"Ranged", name:"Hunting Rifle", rating:"7 (lethal)", notes:"Long range, slow to reload."},
+  {category:"Armor", name:"Heavy Clothing / Leather", rating:"Soak +1", notes:"Minimal protection, no penalty."},
+  {category:"Armor", name:"Kevlar Vest", rating:"Soak +2", notes:"Concealable body armor."},
+  {category:"Armor", name:"Flak Jacket", rating:"Soak +3", notes:"Bulky but effective."},
+  {category:"Gear", name:"Flashlight", rating:"—", notes:"Standard illumination."},
+  {category:"Gear", name:"Lockpicks", rating:"—", notes:"Aids Security rolls."},
+  {category:"Gear", name:"First Aid Kit", rating:"—", notes:"Aids healing rolls."}
+];
+
+/* ============================= STATE ============================= */
+
+function freshState(){
+  const s = {
+    splat:"vampire", edition:"classic", name:"", player:"", chronicle:"", concept:"", nature:"", demeanor:"",
+    faction:"", subfactions:{}, generation:13,
+    attributes:{}, abilities:{}, abilitySpecialties:{}, customAbilities:{},
+    backgrounds:{}, powers:{}, secondaryPowers:{}, virtues:{}, extraTraits:{}, extraText:{},
+    willpowerPerm:5, willpowerTemp:5,
+    moralityValue:7, armor:0, portrait:"",
+    pools:{}, // key -> {perm, temp}
+    healthExtra:0, healthBoxes:Array(7).fill(""),
+    merits:[], flaws:[], equipment:[],
+    xpTotal:0, xpLog:[], rollHistory:[], lastRoll:null,
+    creationTargets:{attributes:15, abilities:27, backgrounds:5, virtues:7},
+    creationChecklist:{},
+    combat:{round:1, nextId:1, participants:[]},
+    bio:""
+  };
+  Object.values(ATTRIBUTES).flat().forEach(a=>s.attributes[a]=1);
+  Object.values(ABILITIES).flat().forEach(a=>s.abilities[a]=0);
+  return s;
+}
+let state = freshState();
+let activeTab = "basics";
+let currentSlot = null;
+
+/* ============================= HELPERS ============================= */
+
+function hasFiveE(){ return !!(SPLATS[state.splat] && SPLATS[state.splat].fiveE); }
+
+function usesV5Attributes(){
+  if(state.splat==="immortal") return true; // Immortal: The Gathering is built entirely on the V5 engine
+  return state.edition==="5e" && hasFiveE();
+}
+function isV5State(cs){
+  if(!cs) return false;
+  if(cs.splat==="immortal") return true;
+  return cs.edition==="5e" && !!(SPLATS[cs.splat] && SPLATS[cs.splat].fiveE);
+}
+function isRenownContext(){ return splatDef().virtuesLabel==="Renown"; }
+function virtueFloor(){ return isRenownContext() ? 0 : 1; }
+
+/* Health track size: classic is a fixed 7 levels; V5 is Stamina + 3. Extra levels stack on either. */
+function healthBaseCount(cs){ return isV5State(cs) ? ((cs.attributes && cs.attributes.Stamina)||1) + 3 : 7; }
+function syncHealthBoxes(){
+  const total = healthBaseCount(state) + (state.healthExtra||0);
+  const boxes = state.healthBoxes;
+  while(boxes.length < total) boxes.push("");
+  while(boxes.length > total) boxes.pop();
+}
+/* V5: Willpower is derived from Composure + Resolve rather than bought directly. */
+function syncDerivedV5(){
+  if(usesV5Attributes()){
+    state.willpowerPerm = Math.max(1, (state.attributes.Composure||1) + (state.attributes.Resolve||1));
+    if(state.willpowerTemp > state.willpowerPerm) state.willpowerTemp = state.willpowerPerm;
+  }
+  syncHealthBoxes();
+}
+function currentAttributeSet(){ return usesV5Attributes() ? ATTRIBUTES_V5 : ATTRIBUTES_CLASSIC; }
+function currentAbilitySet(){ return usesV5Attributes() ? ABILITIES_V5 : ABILITIES_CLASSIC; }
+function resetTraitsForContext(){
+  const aset = currentAttributeSet();
+  const newAttrs = {};
+  Object.values(aset).flat().forEach(a=>newAttrs[a]=1);
+  state.attributes = newAttrs;
+
+  const skset = currentAbilitySet();
+  const newSkills = {};
+  Object.values(skset).flat().forEach(a=>newSkills[a]=0);
+  state.abilities = newSkills;
+  state.customAbilities = {};
+  state.abilitySpecialties = {};
+}
+
+function activeConfig(){
+  const base = SPLATS[state.splat];
+  if(state.edition==="5e" && base.fiveE){
+    const fx = base.fiveE;
+    return Object.assign({}, base, fx, {
+      factions: fx.factions || base.factions,
+      powers: fx.powers || base.powers,
+      subfactions: Object.assign({}, base.subfactions||{}, fx.subfactions||{}),
+      virtues: fx.virtues !== undefined ? fx.virtues : base.virtues,
+      virtuesLabel: fx.virtuesLabel || base.virtuesLabel || "Virtues",
+      morality: fx.morality !== undefined ? fx.morality : base.morality,
+      extraTraits: fx.extraTraits || base.extraTraits || [],
+      extraText: fx.extraText || base.extraText || []
+    });
+  }
+  return Object.assign({virtuesLabel:"Virtues", extraTraits:[], extraText:[]}, base);
+}
+function splatDef(){ return activeConfig(); }
+
+function ensurePools(){
+  const def = splatDef();
+  (def.pools||[]).forEach(p=>{
+    if(!state.pools[p.key]) state.pools[p.key] = {perm: p.singleValue?0:(p.max10?1:1), temp: p.singleValue?0:(p.max10?1:1)};
+  });
+}
+
+function dotsHTML(group, key, value, max, bad, index, label){
+  max = max||5;
+  const name = label || key;
+  let out = `<div class="dots" role="group" aria-label="${esc(name)}: ${value} of ${max}" data-group="${group}" data-key="${esc(key)}" ${index!==undefined?`data-index="${index}"`:""}>`;
+  for(let i=1;i<=max;i++){
+    out += `<button type="button" class="dot ${i<=value?'filled':''} ${bad?'bad':''}" data-val="${i}" aria-label="Set ${esc(name)} to ${i}" aria-pressed="${i<=value}"></button>`;
+  }
+  out += `</div>`;
+  return out;
+}
+
+function setDotValue(group, key, val, index){
+  if(group==="attributes"){ state.attributes[key] = Math.max(1,val); syncDerivedV5(); }
+  else if(group==="ability"){ state.abilities[key] = Math.max(0,val); }
+  else if(group==="customAbility"){ state.customAbilities[key][index].val = Math.max(0,val); }
+  else if(group==="background"){ state.backgrounds[key].val = Math.max(0,val); }
+  else if(group==="power"){ state.powers[key].val = Math.max(0,val); }
+  else if(group==="secondaryPower"){ state.secondaryPowers[key].val = Math.max(0,val); }
+  else if(group==="virtue"){ state.virtues[key] = Math.max(virtueFloor(),val); }
+  else if(group==="willpowerPerm"){ state.willpowerPerm = Math.max(1,val); if(state.willpowerTemp>state.willpowerPerm) state.willpowerTemp=state.willpowerPerm; }
+  else if(group==="poolPerm"){ const p=state.pools[key]; p.perm=Math.max(0,val); if(p.temp>p.perm) p.temp=p.perm; }
+  else if(group==="morality"){ state.moralityValue = Math.max(0,val); }
+  else if(group==="extraTrait"){ state.extraTraits[key] = Math.max(0,val); }
+  renderTab(activeTab);
+  updateHead();
+}
+
+document.addEventListener("click", e=>{
+  const dot = e.target.closest(".dot");
+  if(!dot) return;
+  const wrap = dot.closest(".dots");
+  const group = wrap.dataset.group, key = wrap.dataset.key;
+  const index = wrap.dataset.index!==undefined? parseInt(wrap.dataset.index): undefined;
+  const clickedVal = parseInt(dot.dataset.val);
+  let current;
+  if(group==="attributes") current = state.attributes[key];
+  else if(group==="ability") current = state.abilities[key];
+  else if(group==="customAbility") current = state.customAbilities[key][index].val;
+  else if(group==="background") current = state.backgrounds[key].val;
+  else if(group==="power") current = state.powers[key].val;
+  else if(group==="secondaryPower") current = state.secondaryPowers[key].val;
+  else if(group==="virtue") current = state.virtues[key];
+  else if(group==="willpowerPerm") current = state.willpowerPerm;
+  else if(group==="poolPerm") current = state.pools[key].perm;
+  else if(group==="morality") current = state.moralityValue;
+  else if(group==="extraTrait") current = state.extraTraits[key] || 0;
+  const newVal = (clickedVal===current) ? clickedVal-1 : clickedVal;
+  setDotValue(group, key, newVal, index);
+});
+
+function codexShow(id, title, text){
+  document.getElementById(id).innerHTML = `<b>${esc(title)}</b><span>${esc(text)}</span>`;
+}
+
+/* ============================= RENDER: SIDEBAR ============================= */
+
+function renderSigils(){
+  const grid = document.getElementById("sigilGrid");
+  grid.innerHTML = "";
+  Object.keys(SPLATS).forEach(key=>{
+    const btn = document.createElement("button");
+    btn.className = "sigil-btn" + (state.splat===key?" active":"");
+    btn.innerHTML = SIGILS[key] + `<span>${key}</span>`;
+    btn.onclick = ()=>{
+      state.splat = key;
+      state.edition = "classic";
+      state.faction=""; state.subfactions={}; state.powers={}; state.secondaryPowers={}; state.backgrounds={}; state.virtues={};
+      state.extraTraits={}; state.extraText={};
+      state.moralityValue = key==="immortal" ? 0 : 7;
+      state.pools = {};
+      state.healthBoxes = [];
+      resetTraitsForContext();
+      ensurePools();
+      markDirty();
+      renderAll();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function switchEdition(ed){
+  if(state.edition===ed) return;
+  state.edition = ed;
+  state.faction=""; state.subfactions={}; state.powers={}; state.secondaryPowers={}; state.virtues={};
+  state.extraTraits={}; state.extraText={};
+  state.moralityValue = 7;
+  state.pools = {};
+  state.healthBoxes = [];
+  resetTraitsForContext();
+  ensurePools();
+  markDirty();
+  renderAll();
+}
+
+function renderEditionToggle(){
+  const wrap = document.getElementById("editionToggle");
+  if(!hasFiveE()){ wrap.style.display="none"; return; }
+  wrap.style.display="";
+  const cBtn = document.getElementById("editionClassicBtn");
+  const eBtn = document.getElementById("edition5eBtn");
+  cBtn.classList.toggle("primary", state.edition==="classic");
+  eBtn.classList.toggle("primary", state.edition==="5e");
+  cBtn.onclick = ()=>switchEdition("classic");
+  eBtn.onclick = ()=>switchEdition("5e");
+}
+
+function renderTabsNav(){
+  document.querySelectorAll("#tabNav button").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab===activeTab);
+    b.onclick = ()=>{ activeTab=b.dataset.tab; renderAll(); };
+  });
+  document.querySelectorAll(".panel").forEach(p=>{
+    p.classList.toggle("active", p.dataset.panel===activeTab);
+  });
+}
+
+function updateHead(){
+  document.getElementById("headName").textContent = state.name || "Unnamed";
+  const def = splatDef();
+  document.getElementById("headSub").textContent = `${def.label}${state.faction? " — "+state.faction:""}`;
+  document.title = (state.name ? state.name+" — " : "") + "Chronicle";
+  const hp = document.getElementById("headPortrait");
+  if(state.portrait){ hp.src = state.portrait; hp.style.display = ""; }
+  else { hp.style.display = "none"; }
+}
+
+/* ============================= RENDER: BASICS ============================= */
+
+function handlePortraitFile(file){
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const maxDim = 400;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      state.portrait = canvas.toDataURL("image/jpeg", 0.82);
+      renderTab("basics");
+      updateHead();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderBasics(){
+  document.getElementById("f_name").value = state.name;
+  document.getElementById("f_player").value = state.player;
+  document.getElementById("f_chronicle").value = state.chronicle;
+  document.getElementById("f_concept").value = state.concept;
+  document.getElementById("f_nature").value = state.nature;
+  document.getElementById("f_demeanor").value = state.demeanor;
+
+  const portraitImg = document.getElementById("portraitImg");
+  const portraitPlaceholder = document.getElementById("portraitPlaceholder");
+  const portraitRemoveBtn = document.getElementById("portraitRemoveBtn");
+  if(state.portrait){
+    portraitImg.src = state.portrait; portraitImg.style.display = "";
+    portraitPlaceholder.style.display = "none";
+    portraitRemoveBtn.style.display = "";
+  } else {
+    portraitImg.style.display = "none";
+    portraitPlaceholder.style.display = "";
+    portraitRemoveBtn.style.display = "none";
+  }
+  document.getElementById("portraitUploadBtn").onclick = ()=> document.getElementById("portraitInput").click();
+  document.getElementById("portraitInput").onchange = e=>{
+    const file = e.target.files[0];
+    if(file) handlePortraitFile(file);
+    e.target.value = "";
+  };
+  portraitRemoveBtn.onclick = ()=>{ state.portrait = ""; renderTab("basics"); updateHead(); };
+
+  const def = splatDef();
+  document.getElementById("factionLabel").textContent = def.factionLabel;
+  const fsel = document.getElementById("f_faction");
+  fsel.innerHTML = `<option value="">— choose —</option>` + Object.keys(def.factions).map(f=>`<option ${f===state.faction?"selected":""}>${f}</option>`).join("");
+  fsel.onchange = ()=>{
+    state.faction = fsel.value;
+    if(state.faction) codexShow("basicsCodex", state.faction, def.factions[state.faction]);
+    updateHead();
+  };
+  if(state.faction) codexShow("basicsCodex", state.faction, def.factions[state.faction]);
+
+  const genField = document.getElementById("genField");
+  // Generation → Blood Pool only exists in classic Vampire; V5 has Hunger instead of a Blood Pool.
+  if(state.splat==="vampire" && state.edition!=="5e"){
+    genField.style.display="";
+    const gsel = document.getElementById("f_generation");
+    gsel.innerHTML = Object.keys(GEN_TABLE).sort((a,b)=>b-a).map(g=>`<option value="${g}" ${+g===state.generation?"selected":""}>${g}th (Blood Pool max ${GEN_TABLE[g]})</option>`).join("");
+    gsel.onchange = ()=>{
+      state.generation = parseInt(gsel.value);
+      ensurePools();
+      const blood = state.pools.blood;
+      if(blood){ blood.perm = GEN_TABLE[state.generation]; if(blood.temp>blood.perm) blood.temp=blood.perm; }
+      renderTab("pools");
+    };
+  } else {
+    genField.style.display="none";
+  }
+
+  const subWrap = document.getElementById("subfactionFields");
+  subWrap.innerHTML = "";
+  if(def.subfactions){
+    Object.entries(def.subfactions).forEach(([group, opts])=>{
+      const field = document.createElement("div");
+      field.className="field";
+      field.innerHTML = `<label>${group}</label><select></select>`;
+      const sel = field.querySelector("select");
+      sel.innerHTML = `<option value="">— choose —</option>` + Object.keys(opts).map(o=>`<option ${state.subfactions[group]===o?"selected":""}>${o}</option>`).join("");
+      sel.onchange = ()=>{
+        state.subfactions[group]=sel.value;
+        codexShow("basicsCodex", `${group}: ${sel.value}`, opts[sel.value]||"");
+        // Immortal: Stage of Life sets starting Desolation
+        const start = def.morality && def.morality.startByStage;
+        if(start && group==="Stage of Life" && start[sel.value]!==undefined){
+          state.moralityValue = start[sel.value];
+          status(`Desolation set to ${start[sel.value]} for ${sel.value}.`);
+        }
+      };
+      subWrap.appendChild(field);
+    });
+  }
+
+  ["f_name","f_player","f_chronicle","f_concept","f_nature","f_demeanor"].forEach(id=>{
+    document.getElementById(id).oninput = e=>{
+      const map = {f_name:"name", f_player:"player", f_chronicle:"chronicle", f_concept:"concept", f_nature:"nature", f_demeanor:"demeanor"};
+      state[map[id]] = e.target.value;
+      updateHead();
+    };
+  });
+}
+
+/* ============================= RENDER: ATTRIBUTES / ABILITIES ============================= */
+
+function renderTraitCols(containerId, dataMap, groupName, customStore, withSpecialty){
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  Object.entries(dataMap).forEach(([colName, items])=>{
+    const col = document.createElement("div");
+    col.className="trait-col";
+    let rows = items.map(item=>{
+      const val = groupName==="attributes"? state.attributes[item] : state.abilities[item];
+      const specRow = withSpecialty ? `<input type="text" class="specialty-input" data-specialty="${esc(item)}" placeholder="Specialty (optional)" aria-label="${esc(item)} specialty" value="${esc(state.abilitySpecialties[item])}">` : "";
+      return `<div class="trait-row-wrap"><div class="trait-row"><span class="tname">${esc(item)}</span>${dotsHTML(groupName==="attributes"?"attributes":"ability", item, val, 5)}</div>${specRow}</div>`;
+    }).join("");
+    let customRows = "";
+    if(customStore){
+      customRows = (state.customAbilities[colName]||[]).map((c,idx)=>{
+        const specRow = withSpecialty ? `<input type="text" class="specialty-input" data-specialty="${esc(c.name)}" placeholder="Specialty (optional)" aria-label="${esc(c.name)} specialty" value="${esc(state.abilitySpecialties[c.name])}">` : "";
+        return `<div class="trait-row-wrap"><div class="trait-row"><span class="tname">${esc(c.name)} <span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(c.name)}" data-remove-custom="${esc(colName)}:${idx}">✕</span></span>${dotsHTML("customAbility", colName, c.val, 5, false, idx, c.name)}</div>${specRow}</div>`;
+      }).join("");
+    }
+    col.innerHTML = `<h4>${colName}</h4>${rows}${customRows}` + (customStore? `<div class="custom-ability-row"><input type="text" placeholder="Add to ${colName}…" data-newcustom="${colName}"><button class="small-btn" data-addcustom="${colName}">Add</button></div>`:"");
+    container.appendChild(col);
+  });
+  if(withSpecialty){
+    container.querySelectorAll("[data-specialty]").forEach(inp=>{
+      inp.oninput = e=>{ state.abilitySpecialties[inp.dataset.specialty] = e.target.value; };
+    });
+  }
+  if(customStore){
+    container.querySelectorAll("[data-addcustom]").forEach(btn=>{
+      btn.onclick = ()=>{
+        const col = btn.dataset.addcustom;
+        const input = container.querySelector(`[data-newcustom="${col}"]`);
+        if(input.value.trim()){
+          if(!state.customAbilities[col]) state.customAbilities[col] = [];
+          state.customAbilities[col].push({name:input.value.trim(), val:0});
+          renderTab(activeTab);
+        }
+      };
+    });
+    container.querySelectorAll("[data-remove-custom]").forEach(x=>{
+      x.onclick = ()=>{
+        const [col, idx] = x.dataset.removeCustom.split(":");
+        state.customAbilities[col].splice(parseInt(idx),1);
+        renderTab(activeTab);
+      };
+    });
+  }
+}
+
+/* ============================= RENDER: ADVANTAGES ============================= */
+
+function renderAdvantages(){
+  const def = splatDef();
+  const bgExtra = def.backgroundsExtra || {};
+  const knownBg = new Set([...BG_COMMON, ...Object.keys(bgExtra)]);
+  const bgDescFor = name => bgExtra[name] || BACKGROUND_DEFS[name] || "Custom Background — describe its effect in your notes.";
+
+  // Backgrounds
+  const bgList = document.getElementById("bgList");
+  const allBg = new Set([...knownBg, ...Object.keys(state.backgrounds)]);
+  bgList.innerHTML = "";
+  allBg.forEach(name=>{
+    if(!state.backgrounds[name]) state.backgrounds[name] = {val:0, custom: !knownBg.has(name)};
+    const row = document.createElement("div");
+    row.className="trait-row-wrap";
+    row.innerHTML = `<div class="trait-row"><span class="tname" data-showbg="${esc(name)}" style="cursor:pointer;">${esc(name)}${state.backgrounds[name].custom?` <span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(name)}" data-rmbg="${esc(name)}">✕</span>`:""}</span>${dotsHTML("background", name, state.backgrounds[name].val, 5)}</div><input type="text" class="specialty-input" data-bgnote="${esc(name)}" placeholder="Notes (optional)" aria-label="${esc(name)} notes" value="${esc(state.backgrounds[name].note)}">`;
+    bgList.appendChild(row);
+  });
+  bgList.querySelectorAll("[data-showbg]").forEach(el=>{
+    el.onclick = (e)=>{ if(e.target.dataset.rmbg) return; const n = el.dataset.showbg; codexShow("advCodex", n, bgDescFor(n)); };
+  });
+  bgList.querySelectorAll("[data-rmbg]").forEach(x=>{
+    x.onclick = ()=>{ delete state.backgrounds[x.dataset.rmbg]; renderTab("advantages"); };
+  });
+  bgList.querySelectorAll("[data-bgnote]").forEach(inp=>{
+    inp.oninput = e=>{ state.backgrounds[inp.dataset.bgnote].note = e.target.value; };
+  });
+  document.getElementById("addBgBtn").onclick = ()=>{
+    const input = document.getElementById("newBgName");
+    if(input.value.trim()){ state.backgrounds[input.value.trim()] = {val:1, custom:true}; input.value=""; renderTab("advantages"); }
+  };
+
+  // Powers
+  document.getElementById("powersHeading").textContent = def.powersLabel;
+  const psel = document.getElementById("powerSelect");
+  const options = Object.keys(def.powers);
+  psel.innerHTML = options.map(p=>`<option>${esc(p)}</option>`).join("") + `<option value="__custom__">Custom…</option>`;
+  const customInput = document.getElementById("powerCustomName");
+  psel.onchange = ()=>{ customInput.style.display = psel.value==="__custom__"?"":"none"; };
+  customInput.style.display = "none";
+
+  document.getElementById("addPowerBtn").onclick = ()=>{
+    let name = psel.value==="__custom__" ? customInput.value.trim() : psel.value;
+    if(!name) return;
+    if(!state.powers[name]) state.powers[name] = {val:1};
+    codexShow("advCodex", name, def.powers[name] || "Custom power — describe its effect in your notes.");
+    customInput.value="";
+    renderTab("advantages");
+  };
+
+  const plist = document.getElementById("powerList");
+  plist.innerHTML = "";
+  Object.entries(state.powers).forEach(([name,obj])=>{
+    const row = document.createElement("div");
+    row.className="trait-row-wrap";
+    row.innerHTML = `<div class="trait-row"><span class="tname" data-showpower="${esc(name)}" style="cursor:pointer;">${esc(name)} <span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(name)}" data-rmpower="${esc(name)}">✕</span></span>${dotsHTML("power", name, obj.val, 5)}</div><input type="text" class="specialty-input" data-powernote="${esc(name)}" placeholder="Notes (optional)" aria-label="${esc(name)} notes" value="${esc(obj.note)}">`;
+    plist.appendChild(row);
+  });
+  plist.querySelectorAll("[data-showpower]").forEach(el=>{
+    el.onclick = (e)=>{ if(e.target.dataset.rmpower) return; const n = el.dataset.showpower; codexShow("advCodex", n, def.powers[n]||"Custom power."); };
+  });
+  plist.querySelectorAll("[data-rmpower]").forEach(x=>{
+    x.onclick = ()=>{ delete state.powers[x.dataset.rmpower]; renderTab("advantages"); };
+  });
+  plist.querySelectorAll("[data-powernote]").forEach(inp=>{
+    inp.oninput = e=>{ state.powers[inp.dataset.powernote].note = e.target.value; };
+  });
+
+  // Secondary power category (e.g. Changeling Realms)
+  const spBlock = document.getElementById("secondaryPowerBlock");
+  if(def.secondaryPowers){
+    const sp = def.secondaryPowers;
+    spBlock.innerHTML = `<h3>${sp.label}</h3>` + (sp.note?`<p class="hint">${sp.note}</p>`:"") +
+      `<div class="add-power-row">
+        <select id="secondaryPowerSelect">${Object.keys(sp.items).map(p=>`<option>${p}</option>`).join("")}<option value="__custom__">Custom…</option></select>
+        <input type="text" id="secondaryPowerCustomName" placeholder="…or type a custom name" style="display:none">
+        <button class="small-btn" id="addSecondaryPowerBtn">Add</button>
+      </div>
+      <div class="power-list" id="secondaryPowerList"></div>`;
+
+    const spSel = document.getElementById("secondaryPowerSelect");
+    const spCustom = document.getElementById("secondaryPowerCustomName");
+    spSel.onchange = ()=>{ spCustom.style.display = spSel.value==="__custom__"?"":"none"; };
+
+    document.getElementById("addSecondaryPowerBtn").onclick = ()=>{
+      let name = spSel.value==="__custom__" ? spCustom.value.trim() : spSel.value;
+      if(!name) return;
+      if(!state.secondaryPowers[name]) state.secondaryPowers[name] = {val:1};
+      codexShow("advCodex", name, sp.items[name] || "Custom entry — describe its effect in your notes.");
+      spCustom.value="";
+      renderTab("advantages");
+    };
+
+    const spList = document.getElementById("secondaryPowerList");
+    Object.entries(state.secondaryPowers).forEach(([name,obj])=>{
+      const row = document.createElement("div");
+      row.className="trait-row-wrap";
+      row.innerHTML = `<div class="trait-row"><span class="tname" data-showsp="${esc(name)}" style="cursor:pointer;">${esc(name)} <span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(name)}" data-rmsp="${esc(name)}">✕</span></span>${dotsHTML("secondaryPower", name, obj.val, 5)}</div><input type="text" class="specialty-input" data-spnote="${esc(name)}" placeholder="Notes (optional)" aria-label="${esc(name)} notes" value="${esc(obj.note)}">`;
+      spList.appendChild(row);
+    });
+    spList.querySelectorAll("[data-showsp]").forEach(el=>{
+      el.onclick = (e)=>{ if(e.target.dataset.rmsp) return; const n = el.dataset.showsp; codexShow("advCodex", n, sp.items[n]||"Custom entry."); };
+    });
+    spList.querySelectorAll("[data-rmsp]").forEach(x=>{
+      x.onclick = ()=>{ delete state.secondaryPowers[x.dataset.rmsp]; renderTab("advantages"); };
+    });
+    spList.querySelectorAll("[data-spnote]").forEach(inp=>{
+      inp.oninput = e=>{ state.secondaryPowers[inp.dataset.spnote].note = e.target.value; };
+    });
+  } else {
+    spBlock.innerHTML = "";
+  }
+
+  // Virtues / Renown
+  const vBlock = document.getElementById("virtueBlock");
+  if(def.virtues && def.virtues.length){
+    vBlock.innerHTML = `<h3>${def.virtuesLabel||"Virtues"}</h3><div class="trait-cols" style="grid-template-columns:repeat(auto-fit, minmax(110px, 1fr))">` +
+      def.virtues.map(v=>{
+        if(state.virtues[v]===undefined) state.virtues[v]=virtueFloor();
+        return `<div class="trait-col"><h4>${v}</h4><div class="trait-row">${dotsHTML("virtue", v, state.virtues[v], 5)}</div></div>`;
+      }).join("") + `</div>`;
+  } else {
+    vBlock.innerHTML = "";
+  }
+
+  // Edition-specific free text (Convictions, Touchstones, Drive, etc.)
+  if(def.extraText && def.extraText.length){
+    vBlock.innerHTML += `<h3>Notes</h3>` + def.extraText.map(t=>{
+      if(state.extraText[t.key]===undefined) state.extraText[t.key] = "";
+      return `<div class="field" style="margin-bottom:8px;"><label>${t.label}</label><textarea data-extratext="${t.key}" aria-label="${t.label}" style="min-height:50px;">${esc(state.extraText[t.key])}</textarea></div>`;
+    }).join("");
+    vBlock.querySelectorAll("[data-extratext]").forEach(ta=>{
+      ta.oninput = e=>{ state.extraText[ta.dataset.extratext] = e.target.value; };
+    });
+  }
+}
+
+/* ============================= RENDER: POOLS & HEALTH ============================= */
+
+function renderPools(){
+  ensurePools();
+  const def = splatDef();
+
+  // Extra static traits (e.g. Blood Potency)
+  const extraWrap = document.getElementById("extraTraitsBlock");
+  if(extraWrap){
+    if(def.extraTraits && def.extraTraits.length){
+      extraWrap.innerHTML = def.extraTraits.map(t=>{
+        if(state.extraTraits[t.key]===undefined) state.extraTraits[t.key]=0;
+        return `<div class="pool-block"><div class="ptitle"><span>${t.label}</span></div>
+          <div class="pool-track">${dotsHTML("extraTrait", t.key, state.extraTraits[t.key], t.max||5)}</div></div>`;
+      }).join("");
+    } else { extraWrap.innerHTML = ""; }
+  }
+  if(def.note){
+    const noteEl = document.getElementById("editionNote");
+    if(noteEl) noteEl.textContent = def.note;
+  } else {
+    const noteEl = document.getElementById("editionNote");
+    if(noteEl) noteEl.textContent = "";
+  }
+
+  syncDerivedV5();
+  const v5 = usesV5Attributes();
+  document.getElementById("wpMaxLabel").textContent = `${state.willpowerTemp} / ${state.willpowerPerm}`;
+  document.getElementById("wpPermDots").innerHTML = v5
+    ? `<span class="pool-num">${state.willpowerPerm}</span><span style="font-size:13px;">Composure + Resolve (updates automatically)</span>`
+    : dotsHTML("willpowerPerm","willpower", state.willpowerPerm, 10, false, undefined, "Willpower");
+  document.getElementById("wpTempNum").textContent = state.willpowerTemp;
+  document.getElementById("wpMinus").onclick = ()=>{ if(state.willpowerTemp>0) state.willpowerTemp--; renderTab("pools"); };
+  document.getElementById("wpPlus").onclick = ()=>{ if(state.willpowerTemp<state.willpowerPerm) state.willpowerTemp++; renderTab("pools"); };
+  document.getElementById("wpRest").onclick = ()=>{ state.willpowerTemp = state.willpowerPerm; renderTab("pools"); };
+
+  // Morality
+  const mBlock = document.getElementById("moralityBlock");
+  if(def.morality){
+    mBlock.innerHTML = `<div class="pool-block"><div class="ptitle"><span>${def.morality.label}</span></div>
+      <div class="pool-track"><span>Rating:</span>${dotsHTML("morality","morality", state.moralityValue, def.morality.max, def.morality.bad, undefined, def.morality.label)}</div></div>`;
+  } else { mBlock.innerHTML = ""; }
+
+  // Dynamic pools
+  const dyn = document.getElementById("poolsDynamic");
+  dyn.innerHTML = "";
+  (def.pools||[]).forEach(p=>{
+    const st = state.pools[p.key];
+    if(p.key==="blood" && state.splat==="vampire"){ st.perm = GEN_TABLE[state.generation]; if(st.temp>st.perm) st.temp = st.perm; }
+    const block = document.createElement("div");
+    block.className="pool-block";
+    const maxDots = p.max10?10:(p.max||5);
+    if(p.singleValue){
+      block.innerHTML = `<div class="ptitle"><span>${p.label}</span></div>
+        <div class="pool-track">${dotsHTML("poolPerm", p.key, st.perm, maxDots, p.bad, undefined, p.label)}</div>`;
+    } else {
+      block.innerHTML = `<div class="ptitle"><span>${p.label}</span><span>${p.key==="blood"?"(max set by Generation)":""}</span></div>
+        <div class="pool-track"><span>Permanent:</span>${p.key==="blood"?`<span class="pool-num">${st.perm}</span>`:dotsHTML("poolPerm", p.key, st.perm, maxDots, p.bad, undefined, p.label)}</div>
+        <div class="pool-track"><span>Current:</span><span class="pool-num">${st.temp}</span>
+          <div class="pool-actions">
+            <button class="small-btn ghost" data-pool-minus="${p.key}">−</button>
+            <button class="small-btn ghost" data-pool-plus="${p.key}">＋</button>
+            <button class="small-btn" data-pool-reset="${p.key}">Reset to Max</button>
+          </div>
+        </div>`;
+    }
+    dyn.appendChild(block);
+  });
+  dyn.querySelectorAll("[data-pool-minus]").forEach(b=>b.onclick=()=>{ const k=b.dataset.poolMinus; if(state.pools[k].temp>0) state.pools[k].temp--; renderTab("pools"); });
+  dyn.querySelectorAll("[data-pool-plus]").forEach(b=>b.onclick=()=>{ const k=b.dataset.poolPlus; if(state.pools[k].temp<state.pools[k].perm) state.pools[k].temp++; renderTab("pools"); });
+  dyn.querySelectorAll("[data-pool-reset]").forEach(b=>b.onclick=()=>{ const k=b.dataset.poolReset; state.pools[k].temp = state.pools[k].perm; renderTab("pools"); });
+
+  // Health
+  document.getElementById("healthExtra").value = state.healthExtra;
+  document.getElementById("healthExtra").oninput = e=>{
+    state.healthExtra = Math.max(0, parseInt(e.target.value)||0);
+    syncHealthBoxes();
+    renderTab("pools");
+  };
+  document.getElementById("healthNote").textContent = v5
+    ? "Health = Stamina + 3. Click a box to cycle: empty → Superficial (/) → Aggravated (X) → empty. Superficial damage is normally halved (round up) before you mark it."
+    : "Click a box to cycle: empty → Bashing → Lethal → Aggravated → empty.";
+  const order = v5 ? ["","S","A"] : ["","B","L","A"];
+  const STATE_NAMES = {"":"empty", B:"Bashing", L:"Lethal", A:"Aggravated", S:"Superficial"};
+  const hgrid = document.getElementById("healthGrid");
+  hgrid.innerHTML = "";
+  state.healthBoxes.forEach((v,i)=>{
+    if(v5 && (v==="B"||v==="L")) v = state.healthBoxes[i] = (v==="B"?"S":"A"); // migrate classic marks
+    if(!v5 && v==="S") v = state.healthBoxes[i] = "B";
+    const isExtra = i < state.healthExtra;
+    const labelIdx = i - state.healthExtra;
+    const wrap = document.createElement("div");
+    wrap.className="hbox-wrap";
+    const box = document.createElement("button");
+    box.type = "button";
+    box.className="hbox";
+    box.dataset.state = v;
+    box.textContent = v5 ? (v==="S"?"/":(v==="A"?"X":"")) : v;
+    const lblText = isExtra ? "Extra" : (v5 ? String(labelIdx+1) : (HEALTH_LABELS[labelIdx]||""));
+    box.setAttribute("aria-label", `Health box ${i+1} (${lblText}): ${STATE_NAMES[v]||"empty"}. Click to change.`);
+    box.onclick = ()=>{
+      const next = order[(order.indexOf(state.healthBoxes[i])+1)%order.length];
+      state.healthBoxes[i] = next;
+      renderTab("pools");
+    };
+    const lbl = document.createElement("span");
+    lbl.className="hbox-label";
+    lbl.textContent = lblText;
+    wrap.appendChild(box);
+    wrap.appendChild(lbl);
+    hgrid.appendChild(wrap);
+  });
+  document.getElementById("healthPenalty").textContent = computeHealthStatus(state, true);
+}
+
+/* ============================= RENDER: MERITS & FLAWS ============================= */
+
+function renderMeritFlaw(){
+  const msel = document.getElementById("meritSelect");
+  msel.innerHTML = MERITS.map(m=>`<option value="${m.name}">${m.name} (${m.cost}pt)</option>`).join("") + `<option value="__custom__">Custom…</option>`;
+  const fsel = document.getElementById("flawSelect");
+  fsel.innerHTML = FLAWS.map(f=>`<option value="${f.name}">${f.name} (${f.cost}pt)</option>`).join("") + `<option value="__custom__">Custom…</option>`;
+
+  const meritCustomFields = document.getElementById("meritCustomFields");
+  const flawCustomFields = document.getElementById("flawCustomFields");
+  msel.onchange = ()=>{ meritCustomFields.style.display = msel.value==="__custom__" ? "" : "none"; };
+  fsel.onchange = ()=>{ flawCustomFields.style.display = fsel.value==="__custom__" ? "" : "none"; };
+  meritCustomFields.style.display = msel.value==="__custom__" ? "" : "none";
+  flawCustomFields.style.display = fsel.value==="__custom__" ? "" : "none";
+
+  document.getElementById("addMeritBtn").onclick = ()=>{
+    let val = msel.value;
+    let entry;
+    if(val==="__custom__"){
+      const name = document.getElementById("meritCustomName").value.trim();
+      if(!name) return;
+      const cost = parseInt(document.getElementById("meritCost").value)||1;
+      const desc = document.getElementById("meritCustomDesc").value.trim();
+      entry = {name, cost, desc};
+      document.getElementById("meritCustomName").value = "";
+      document.getElementById("meritCustomDesc").value = "";
+    } else {
+      entry = MERITS.find(m=>m.name===val);
+    }
+    state.merits.push({...entry});
+    renderTab("meritflaw");
+  };
+  document.getElementById("addFlawBtn").onclick = ()=>{
+    let val = fsel.value;
+    let entry;
+    if(val==="__custom__"){
+      const name = document.getElementById("flawCustomName").value.trim();
+      if(!name) return;
+      const cost = parseInt(document.getElementById("flawCost").value)||1;
+      const desc = document.getElementById("flawCustomDesc").value.trim();
+      entry = {name, cost, desc};
+      document.getElementById("flawCustomName").value = "";
+      document.getElementById("flawCustomDesc").value = "";
+    } else {
+      entry = FLAWS.find(f=>f.name===val);
+    }
+    state.flaws.push({...entry});
+    renderTab("meritflaw");
+  };
+
+  const body = document.getElementById("mfBody");
+  body.innerHTML = "";
+  state.merits.forEach((m,i)=>{
+    body.innerHTML += `<tr><td><span class="pt-badge merit">Merit</span></td><td>${esc(m.name)}</td><td>${esc(m.cost)}</td><td>${esc(m.desc)}</td><td><span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(m.name)}" data-rmm="${i}">✕</span></td></tr>`;
+  });
+  state.flaws.forEach((f,i)=>{
+    body.innerHTML += `<tr><td><span class="pt-badge flaw">Flaw</span></td><td>${esc(f.name)}</td><td>${esc(f.cost)}</td><td>${esc(f.desc)}</td><td><span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(f.name)}" data-rmf="${i}">✕</span></td></tr>`;
+  });
+  body.querySelectorAll("[data-rmm]").forEach(x=>x.onclick=()=>{
+    const i = parseInt(x.dataset.rmm);
+    if(!confirm(`Remove the Merit "${state.merits[i].name}"?`)) return;
+    state.merits.splice(i,1); renderTab("meritflaw");
+  });
+  body.querySelectorAll("[data-rmf]").forEach(x=>x.onclick=()=>{
+    const i = parseInt(x.dataset.rmf);
+    if(!confirm(`Remove the Flaw "${state.flaws[i].name}"?`)) return;
+    state.flaws.splice(i,1); renderTab("meritflaw");
+  });
+
+  const meritTotal = state.merits.reduce((a,m)=>a+(Number(m.cost)||0),0);
+  const flawTotal = state.flaws.reduce((a,f)=>a+(Number(f.cost)||0),0);
+  document.getElementById("meritTotal").textContent = meritTotal;
+  document.getElementById("flawTotal").textContent = flawTotal;
+  document.getElementById("mfNet").textContent = flawTotal - meritTotal;
+}
+
+/* ============================= RENDER: EQUIPMENT ============================= */
+
+const GEAR_BADGE_COLOR = {Melee:"var(--brass-dim)", Ranged:"var(--blood)", Armor:"var(--good)", Gear:"var(--ink-soft)"};
+
+function renderGear(){
+  const presetSel = document.getElementById("gearPreset");
+  presetSel.innerHTML = `<option value="">Quick-fill from a preset…</option>` +
+    EQUIPMENT_PRESETS.map((p,i)=>`<option value="${i}">${p.name} (${p.category})</option>`).join("");
+  presetSel.onchange = ()=>{
+    if(presetSel.value===""){ return; }
+    const p = EQUIPMENT_PRESETS[parseInt(presetSel.value)];
+    document.getElementById("gearCategory").value = p.category;
+    document.getElementById("gearName").value = p.name;
+    document.getElementById("gearRating").value = p.rating;
+    document.getElementById("gearNotes").value = p.notes;
+  };
+
+  document.getElementById("addGearBtn").onclick = ()=>{
+    const name = document.getElementById("gearName").value.trim();
+    if(!name) return;
+    state.equipment.push({
+      category: document.getElementById("gearCategory").value,
+      name,
+      rating: document.getElementById("gearRating").value.trim(),
+      notes: document.getElementById("gearNotes").value.trim()
+    });
+    document.getElementById("gearName").value = "";
+    document.getElementById("gearRating").value = "";
+    document.getElementById("gearNotes").value = "";
+    presetSel.value = "";
+    renderTab("gear");
+  };
+
+  const body = document.getElementById("gearBody");
+  body.innerHTML = "";
+  state.equipment.forEach((item,i)=>{
+    const color = GEAR_BADGE_COLOR[item.category] || "var(--ink-soft)";
+    body.innerHTML += `<tr><td><span class="pt-badge" style="background:${color}; color:#f4e9d8;">${esc(item.category)}</span></td><td>${esc(item.name)}</td><td>${esc(item.rating||"—")}</td><td>${esc(item.notes)}</td><td><span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(item.name)}" data-rmgear="${i}">✕</span></td></tr>`;
+  });
+  body.querySelectorAll("[data-rmgear]").forEach(x=>x.onclick=()=>{
+    const i = parseInt(x.dataset.rmgear);
+    if(!confirm(`Remove "${state.equipment[i].name}" from your equipment?`)) return;
+    state.equipment.splice(i,1);
+    renderTab("gear");
+  });
+}
+
+/* ============================= RENDER: BIO / XP ============================= */
+
+function renderBio(){
+  const t = document.getElementById("bioText");
+  t.value = state.bio;
+  t.oninput = e=>{ state.bio = e.target.value; };
+}
+
+function renderXp(){
+  document.getElementById("addXpBtn").onclick = ()=>{
+    const amt = parseInt(document.getElementById("xpAmount").value);
+    const reason = document.getElementById("xpReason").value.trim();
+    if(!amt) return;
+    state.xpLog.push({amt, reason});
+    document.getElementById("xpAmount").value=""; document.getElementById("xpReason").value="";
+    renderTab("xp");
+  };
+  const body = document.getElementById("xpBody");
+  body.innerHTML = "";
+  state.xpLog.forEach((e,i)=>{
+    const amt = Number(e.amt)||0;
+    body.innerHTML += `<tr><td>${amt>0?"+":""}${amt}</td><td>${esc(e.reason)}</td><td><span class="remove-x" role="button" tabindex="0" aria-label="Remove entry" data-rmxp="${i}">✕</span></td></tr>`;
+  });
+  body.querySelectorAll("[data-rmxp]").forEach(x=>x.onclick=()=>{
+    const i = parseInt(x.dataset.rmxp);
+    state.xpLog.splice(i,1);
+    renderTab("xp");
+  });
+  // Every total is calculated from the log so they can never drift apart.
+  const amts = state.xpLog.map(e=>Number(e.amt)||0);
+  const earned = amts.filter(a=>a>0).reduce((s,a)=>s+a,0);
+  const spent = amts.filter(a=>a<0).reduce((s,a)=>s-a,0);
+  state.xpTotal = earned - spent;
+  document.getElementById("xpEarnedBadge").textContent = earned;
+  document.getElementById("xpSpentBadge").textContent = spent;
+  document.getElementById("xpTotalBadge").textContent = state.xpTotal;
+}
+
+/* ============================= RENDER: DERIVED STATS ============================= */
+
+function renderDerivedStats(){
+  const v5 = usesV5Attributes();
+  syncDerivedV5();
+  document.getElementById("derivedV5").style.display = v5 ? "" : "none";
+  document.getElementById("derivedClassic").style.display = v5 ? "none" : "";
+  document.getElementById("v5HealthNum").textContent = healthBaseCount(state) + (state.healthExtra||0);
+  document.getElementById("v5WillpowerNum").textContent = state.willpowerPerm;
+  const init = (state.attributes.Dexterity||0) + (state.attributes.Wits||0);
+  document.getElementById("initiativeNum").textContent = (init>=0?"+":"") + init;
+  document.getElementById("armorInput").value = state.armor;
+  document.getElementById("armorInput").oninput = e=>{
+    state.armor = Math.max(0, parseInt(e.target.value)||0);
+    document.getElementById("soakNum").textContent = state.attributes.Stamina + state.armor;
+  };
+  document.getElementById("soakNum").textContent = state.attributes.Stamina + state.armor;
+}
+
+/* ============================= RENDER: COMBAT TRACKER ============================= */
+
+function renderCombat(){
+  document.getElementById("combatRoundNum").textContent = state.combat.round;
+
+  const initMod = (state.attributes.Dexterity||0) + (state.attributes.Wits||0);
+  document.getElementById("combatSelfStats").textContent =
+    `Initiative Modifier ${initMod>=0?"+":""}${initMod} • Health: ${computeHealthStatus(state)} • Willpower ${state.willpowerTemp}/${state.willpowerPerm}`;
+
+  document.getElementById("combatAddBtn").onclick = ()=>{
+    const name = document.getElementById("combatName").value.trim();
+    const init = parseInt(document.getElementById("combatInit").value);
+    if(!name || isNaN(init)) return;
+    state.combat.participants.push({id:"c"+(state.combat.nextId++), name, initiative:init, status:"active"});
+    document.getElementById("combatName").value = "";
+    document.getElementById("combatInit").value = "";
+    renderCombat();
+  };
+  document.getElementById("combatAddSelfBtn").onclick = ()=>{
+    const roll = Math.floor(Math.random()*10) + 1 + initMod;
+    state.combat.participants.push({id:"c"+(state.combat.nextId++), name: state.name || "You", initiative: roll, status:"active"});
+    renderCombat();
+  };
+  document.getElementById("combatRoundPlus").onclick = ()=>{ state.combat.round++; renderCombat(); };
+  document.getElementById("combatRoundMinus").onclick = ()=>{ state.combat.round = Math.max(1, state.combat.round-1); renderCombat(); };
+  document.getElementById("combatRoundReset").onclick = ()=>{
+    if(!confirm("Reset the round counter and clear every combatant from the tracker?")) return;
+    state.combat = {round:1, nextId:1, participants:[]};
+    renderCombat();
+  };
+
+  const list = document.getElementById("combatList");
+  const sorted = [...state.combat.participants].sort((a,b)=>b.initiative-a.initiative);
+  if(!sorted.length){
+    list.innerHTML = `<p class="hint">No combatants added yet.</p>`;
+    return;
+  }
+  list.innerHTML = sorted.map(p=>`
+    <div class="combat-row ${p.status==='down'?'down':''}">
+      <span class="combat-init">${esc(p.initiative)}</span>
+      <span class="combat-name">${esc(p.name)}</span>
+      <button class="small-btn ghost" data-toggle="${esc(p.id)}">${p.status==='down'?'Down':'Active'}</button>
+      <span class="remove-x" role="button" tabindex="0" aria-label="Remove ${esc(p.name)}" data-rmcombat="${esc(p.id)}">✕</span>
+    </div>`).join("");
+
+  list.querySelectorAll("[data-toggle]").forEach(btn=>{
+    btn.onclick = ()=>{
+      const p = state.combat.participants.find(x=>x.id===btn.dataset.toggle);
+      p.status = p.status==="down" ? "active" : "down";
+      renderCombat();
+    };
+  });
+  list.querySelectorAll("[data-rmcombat]").forEach(x=>{
+    x.onclick = ()=>{
+      const p = state.combat.participants.find(p=>p.id===x.dataset.rmcombat);
+      if(!confirm(`Remove "${p.name}" from the tracker?`)) return;
+      state.combat.participants = state.combat.participants.filter(p=>p.id!==x.dataset.rmcombat);
+      renderCombat();
+    };
+  });
+}
+
+/* ============================= RENDER: CREATION POINTS ============================= */
+
+function renderCreationPoints(){
+  const attrUsed = Object.values(state.attributes).reduce((a,v)=>a+v,0) - Object.keys(state.attributes).length;
+  const abilStandardUsed = Object.values(state.abilities).reduce((a,v)=>a+v,0);
+  const abilCustomUsed = Object.values(state.customAbilities).flat().reduce((a,c)=>a+c.val,0);
+  const abilUsed = abilStandardUsed + abilCustomUsed;
+  const bgUsed = Object.values(state.backgrounds).reduce((a,o)=>a+o.val,0);
+  const def = splatDef();
+  const hasVirtues = def.virtues && def.virtues.length>0;
+  if(hasVirtues){
+    def.virtues.forEach(v=>{ if(state.virtues[v]===undefined) state.virtues[v]=virtueFloor(); });
+  }
+  const virtueUsed = hasVirtues ? def.virtues.reduce((a,v)=>a+(state.virtues[v]||0),0) - def.virtues.length*virtueFloor() : null;
+
+  const rows = [
+    {key:"attributes", label:"Attributes (bonus dots beyond the free 1 each)", used:attrUsed},
+    {key:"abilities", label:"Abilities", used:abilUsed},
+    {key:"backgrounds", label:"Backgrounds", used:bgUsed}
+  ];
+  if(hasVirtues) rows.push({key:"virtues", label:(def.virtuesLabel||"Virtues")+(virtueFloor()?" (bonus dots beyond the free 1 each)":" (dots)"), used:virtueUsed});
+
+  const body = document.getElementById("creationBody");
+  body.innerHTML = rows.map(r=>{
+    const target = state.creationTargets[r.key] !== undefined ? state.creationTargets[r.key] : 0;
+    const remaining = target - r.used;
+    const color = remaining<0 ? "var(--blood)" : (remaining===0 ? "var(--good)" : "var(--ink)");
+    return `<tr><td>${r.label}</td><td>${r.used}</td><td><input type="number" class="creation-target-input" data-target="${r.key}" value="${target}"></td><td style="color:${color}; font-weight:bold;">${remaining}${remaining<0?" (over)":""}</td></tr>`;
+  }).join("");
+  body.querySelectorAll("[data-target]").forEach(inp=>{
+    inp.oninput = e=>{
+      state.creationTargets[inp.dataset.target] = parseInt(e.target.value)||0;
+      renderCreationPoints();
+    };
+  });
+}
+
+function renderQuickReference(){
+  const body = document.getElementById("quickReferenceBody");
+  const def = splatDef();
+  let html = "";
+
+  html += `<div class="ref-block"><strong>Classic dice pools:</strong> Roll a pool of d10s against a difficulty (default 6). Each die at or above the difficulty is a success; each 1 rolled cancels one success. A <em>Botch</em> happens when you roll no successes at all and at least one 1 (V20 / Revised). If 1s merely cancel the successes you did roll, it's a plain failure. Some older editions treated any net result of zero or less with a 1 showing as a botch — tick "Older botch rule" in the Dice Roller to use that. A <em>specialty</em> makes 10s count as two successes.</div>`;
+
+  html += `<div class="ref-block"><strong>5th Edition dice pools:</strong> Dice showing 6–10 are successes, and every pair of 10s is a Critical worth two bonus successes (4 total). Meet or beat the difficulty (successes needed) to pass. A <em>specialty</em> adds one die. Vampire: a passing Critical with a 10 on a Hunger die is a Messy Critical; a failed roll with a 1 on a Hunger die is a Bestial Failure. Werewolf: two or more Rage dice showing 1 is a Brutal outcome. Hunter: a 1 on a Desperation die brings Despair.</div>`;
+
+  if(usesV5Attributes()){
+    html += `<div class="ref-block"><strong>Derived stats (5th Edition):</strong> Health = Stamina + 3. Willpower = Composure + Resolve. Damage is Superficial (usually halved, rounded up) or Aggravated; a full track leaves you Impaired.</div>`;
+  } else {
+    html += `<div class="ref-block"><strong>Derived stats:</strong> Initiative Modifier = Dexterity + Wits (roll 1d10 and add this at the start of a scene). Soak = Stamina + Armor rating.</div>`;
+  }
+
+  if(!usesV5Attributes()) html += `<div class="ref-block"><strong>Health penalties:</strong><table><tr><th>Level</th><th>Penalty</th></tr>` +
+    HEALTH_LABELS.map((l,i)=>`<tr><td>${l}</td><td>${HEALTH_PENALTY[i]}</td></tr>`).join("") +
+    `</table></div>`;
+
+  if(state.splat==="vampire" && state.edition!=="5e"){
+    html += `<div class="ref-block"><strong>Generation → Blood Pool (classic):</strong><table><tr><th>Generation</th><th>Max Blood Pool</th></tr>` +
+      Object.keys(GEN_TABLE).sort((a,b)=>b-a).map(g=>`<tr><td>${g}th</td><td>${GEN_TABLE[g]}</td></tr>`).join("") +
+      `</table></div>`;
+  }
+
+  if(def.note){
+    html += `<div class="ref-block"><strong>${def.label} notes:</strong> ${def.note}</div>`;
+  }
+
+  body.innerHTML = html;
+  renderCreationGuide();
+}
+
+function renderCreationGuide(){
+  const cgBody = document.getElementById("creationNotesBody");
+  const key = chargenKey();
+  const cg = CHARGEN_NOTES[key];
+  if(!cg){ cgBody.innerHTML = ""; return; }
+
+  const verifiedTag = cg.verified ? VERIFIED_TAG : UNVERIFIED_TAG;
+
+  const doneCount = cg.steps.filter((s,i)=>state.creationChecklist[key+":"+i]).length;
+
+  const stepsHtml = cg.steps.map((s,i)=>{
+    const ckKey = key+":"+i;
+    const checked = !!state.creationChecklist[ckKey];
+    return `<div class="cg-step ${checked?"done":""}">
+      <label class="cg-step-label">
+        <input type="checkbox" data-cgstep="${ckKey}" ${checked?"checked":""}>
+        <span class="cg-step-title">${i+1}. ${s.title}</span>
+      </label>
+      <div class="cg-step-desc">${s.desc}</div>
+    </div>`;
+  }).join("");
+
+  cgBody.innerHTML = `
+    <div style="margin-bottom:8px;">${verifiedTag}</div>
+    <div class="cg-progress">${doneCount} of ${cg.steps.length} steps complete</div>
+    <div class="ref-block">${stepsHtml}</div>
+    ${cg.verified?"":`<p class="hint">${UNVERIFIED_CHARGEN_NOTE}</p>`}
+    <p class="hint">Tip: the Creation Point Budget table above tracks your Attribute, Ability, Background, and Virtue dot totals live as you check off steps.</p>`;
+
+  cgBody.querySelectorAll("[data-cgstep]").forEach(cb=>{
+    cb.onchange = e=>{
+      state.creationChecklist[cb.dataset.cgstep] = e.target.checked;
+      renderCreationGuide();
+    };
+  });
+}
+
+function renderXPCosts(){
+  const body = document.getElementById("xpCostsBody");
+  const key = chargenKey();
+  const xc = XP_COSTS[key];
+  if(!xc){ body.innerHTML = ""; return; }
+
+  const verifiedTag = xc.verified ? VERIFIED_TAG : UNVERIFIED_TAG;
+
+  const rowsHtml = xc.rows.map(([trait,cost])=>`<tr><td>${trait}</td><td>${cost}</td></tr>`).join("");
+
+  body.innerHTML = `
+    <div style="margin-bottom:8px;">${verifiedTag}</div>
+    <div class="ref-block"><table><tr><th>Trait</th><th>Cost in Experience</th></tr>${rowsHtml}</table></div>
+    ${xc.note?`<p class="hint">${xc.note}</p>`:""}
+    ${xc.verified?"":`<p class="hint">${UNVERIFIED_XP_NOTE}</p>`}`;
+}
+
+/* ============================= INDEX & GLOSSARY ============================= */
+
+const INDEX_CATEGORIES = ["All","Attribute","Ability","Background","Faction","Power","Merit","Flaw","Equipment"];
+let indexActiveCategory = "All";
+let INDEX_ENTRIES_CACHE = null;
+
+function buildIndexEntries(){
+  const entries = [];
+  Object.entries(ATTRIBUTE_DEFS).forEach(([name,desc])=>entries.push({cat:"Attribute", name, desc, source:""}));
+  Object.entries(ABILITY_DEFS).forEach(([name,desc])=>entries.push({cat:"Ability", name, desc, source:""}));
+  Object.entries(BACKGROUND_DEFS).forEach(([name,desc])=>entries.push({cat:"Background", name, desc, source:"Common Background"}));
+  MERITS.forEach(m=>entries.push({cat:"Merit", name:m.name, desc:m.desc, source:`${m.cost} pt`}));
+  FLAWS.forEach(f=>entries.push({cat:"Flaw", name:f.name, desc:f.desc, source:`${f.cost} pt`}));
+  EQUIPMENT_PRESETS.forEach(e=>entries.push({cat:"Equipment", name:e.name, desc:e.notes, source:e.category}));
+
+  Object.values(SPLATS).forEach(base=>{
+    const pushFrom = (cfg, label)=>{
+      if(cfg.factions) Object.entries(cfg.factions).forEach(([name,desc])=>entries.push({cat:"Faction", name, desc, source:`${cfg.factionLabel||"Faction"} — ${label}`}));
+      if(cfg.subfactions) Object.entries(cfg.subfactions).forEach(([groupName,opts])=>{
+        Object.entries(opts).forEach(([name,desc])=>entries.push({cat:"Faction", name, desc, source:`${groupName} — ${label}`}));
+      });
+      if(cfg.powers) Object.entries(cfg.powers).forEach(([name,desc])=>entries.push({cat:"Power", name, desc, source:`${cfg.powersLabel||"Power"} — ${label}`}));
+      if(cfg.secondaryPowers) Object.entries(cfg.secondaryPowers.items).forEach(([name,desc])=>entries.push({cat:"Power", name, desc, source:`${cfg.secondaryPowers.label} — ${label}`}));
+      if(cfg.backgroundsExtra) Object.entries(cfg.backgroundsExtra).forEach(([name,desc])=>entries.push({cat:"Background", name, desc, source:`Background — ${label}`}));
+    };
+    pushFrom(base, base.label);
+    if(base.fiveE){
+      const merged = Object.assign({}, base, base.fiveE, {
+        factions: base.fiveE.factions || base.factions,
+        powers: base.fiveE.powers || base.powers,
+        subfactions: Object.assign({}, base.subfactions||{}, base.fiveE.subfactions||{})
+      });
+      pushFrom(merged, base.fiveE.label);
+    }
+  });
+  return entries;
+}
+
+function ensureIndexEntries(){
+  if(!INDEX_ENTRIES_CACHE) INDEX_ENTRIES_CACHE = buildIndexEntries();
+  return INDEX_ENTRIES_CACHE;
+}
+
+function renderIndexCategoryPills(){
+  const container = document.getElementById("indexCategoryPills");
+  container.innerHTML = INDEX_CATEGORIES.map(c=>`<button class="small-btn ${c===indexActiveCategory?"":"ghost"}" data-indexcat="${c}">${c}</button>`).join("");
+  container.querySelectorAll("[data-indexcat]").forEach(btn=>{
+    btn.onclick = ()=>{
+      indexActiveCategory = btn.dataset.indexcat;
+      renderIndexCategoryPills();
+      renderIndexResults();
+    };
+  });
+}
+
+function renderIndexResults(){
+  const query = document.getElementById("indexSearch").value.trim().toLowerCase();
+  const entries = ensureIndexEntries();
+  let filtered = entries;
+  if(indexActiveCategory!=="All") filtered = filtered.filter(e=>e.cat===indexActiveCategory);
+  if(query) filtered = filtered.filter(e=> e.name.toLowerCase().includes(query) || e.desc.toLowerCase().includes(query));
+
+  const body = document.getElementById("indexResults");
+  if(!query && indexActiveCategory==="All"){
+    body.innerHTML = `<p class="hint">Type to search, or pick a category above. ${entries.length} entries indexed across every splat and edition.</p>`;
+    return;
+  }
+  if(!filtered.length){ body.innerHTML = `<p class="hint">No matches found.</p>`; return; }
+
+  const capped = filtered.slice(0,150);
+  body.innerHTML = capped.map(e=>`
+    <div class="ref-block">
+      <div class="index-entry"><strong>${e.name}</strong><span class="index-entry-tag">${e.cat}${e.source?" • "+e.source:""}</span></div>
+      <div style="margin-top:4px;">${e.desc}</div>
+    </div>`).join("") +
+    (filtered.length>150 ? `<p class="hint">Showing the first 150 of ${filtered.length} matches — narrow your search or pick a category for more precise results.</p>` : "");
+}
+
+/* ============================= RENDER: DICE ROLLER ============================= */
+
+function collectTraitOptions(){
+  const opts = [{group:"None", name:"None", val:0}];
+  opts.push({group:"Attributes", items: Object.values(currentAttributeSet()).flat().map(n=>({name:n, val:state.attributes[n]}))});
+  const abilItems = Object.values(currentAbilitySet()).flat().map(n=>({name:n, val:state.abilities[n]}));
+  Object.values(state.customAbilities).flat().forEach(c=>abilItems.push({name:c.name, val:c.val}));
+  opts.push({group:"Abilities", items:abilItems});
+  const bgItems = Object.entries(state.backgrounds).map(([n,o])=>({name:n, val:o.val}));
+  if(bgItems.length) opts.push({group:"Backgrounds", items:bgItems});
+  const powItems = Object.entries(state.powers).map(([n,o])=>({name:n, val:o.val}));
+  if(powItems.length) opts.push({group:splatDef().powersLabel||"Powers", items:powItems});
+  const spItems = Object.entries(state.secondaryPowers).map(([n,o])=>({name:n, val:o.val}));
+  if(spItems.length && splatDef().secondaryPowers) opts.push({group:splatDef().secondaryPowers.label, items:spItems});
+  const virtItems = Object.entries(state.virtues).map(([n,v])=>({name:n, val:v}));
+  if(virtItems.length) opts.push({group:splatDef().virtuesLabel||"Virtues", items:virtItems});
+  opts.push({group:"Other", items:[{name:"Willpower", val:state.willpowerPerm}]});
+  return opts;
+}
+
+function traitSelectHTML(){
+  const groups = collectTraitOptions();
+  let html = `<option value="None">None (+0)</option>`;
+  groups.forEach(g=>{
+    if(g.group==="None") return;
+    html += `<optgroup label="${esc(g.group)}">` + g.items.map(it=>`<option value="${esc(it.name)}">${esc(it.name)} (${esc(it.val)})</option>`).join("") + `</optgroup>`;
+  });
+  return html;
+}
+
+function traitValue(name){
+  if(!name || name==="None") return 0;
+  if(state.attributes[name]!==undefined) return state.attributes[name];
+  if(state.abilities[name]!==undefined) return state.abilities[name];
+  const custom = Object.values(state.customAbilities).flat().find(c=>c.name===name);
+  if(custom) return custom.val;
+  if(state.backgrounds[name]) return state.backgrounds[name].val;
+  if(state.powers[name]) return state.powers[name].val;
+  if(state.secondaryPowers[name]) return state.secondaryPowers[name].val;
+  if(state.virtues[name]!==undefined) return state.virtues[name];
+  if(name==="Willpower") return state.willpowerPerm;
+  return 0;
+}
+
+function updateRollPoolTotal(){
+  const a = document.getElementById("rollTraitA").value;
+  const b = document.getElementById("rollTraitB").value;
+  const mod = parseInt(document.getElementById("rollModifier").value)||0;
+  const specBox = document.getElementById("rollSpecialty");
+  const specField = document.getElementById("rollSpecialtyField");
+  const hasSpec = (state.abilitySpecialties[a]||state.abilitySpecialties[b]);
+  specField.style.display = hasSpec ? "" : "none";
+  if(!hasSpec) specBox.checked = false;
+  // Specialty: V5 adds a die; Classic (V20) makes 10s count as two successes instead.
+  const is5e = document.getElementById("rollMode").value==="5e";
+  document.getElementById("rollSpecialtyLabel").textContent = is5e
+    ? `Apply specialty: ${hasSpec||""} (+1 die)`
+    : `Apply specialty: ${hasSpec||""} (10s count as two successes)`;
+  let total = traitValue(a) + traitValue(b) + mod + (is5e && specBox.checked ? 1 : 0);
+  total = Math.max(0, total);
+  document.getElementById("rollPoolTotal").textContent = total;
+  return total;
+}
+
+function renderRoller(){
+  document.getElementById("rollTraitA").innerHTML = traitSelectHTML();
+  document.getElementById("rollTraitB").innerHTML = traitSelectHTML();
+  document.getElementById("rollMode").value = usesV5Attributes() ? "5e" : "classic";
+
+  const toggleFields = ()=>{
+    const is5e = document.getElementById("rollMode").value==="5e";
+    document.getElementById("classicRollFields").style.display = is5e? "none":"";
+    document.getElementById("fiveERollFields").style.display = is5e? "":"none";
+    if(is5e){
+      const def = splatDef();
+      const specialKey = (def.pools||[]).find(p=>p.singleValue);
+      document.getElementById("rollSpecialDiceLabel").textContent = specialKey ? `${specialKey.label} dice` : "Special (Hunger/Rage/Desperation) dice";
+      if(specialKey) document.getElementById("rollSpecialDice").value = state.pools[specialKey.key]?.perm || 0;
+    }
+    updateRollPoolTotal();
+  };
+  document.getElementById("rollMode").onchange = toggleFields;
+  toggleFields();
+
+  ["rollTraitA","rollTraitB","rollModifier","rollSpecialty"].forEach(id=>{
+    document.getElementById(id).onchange = updateRollPoolTotal;
+    document.getElementById(id).oninput = updateRollPoolTotal;
+  });
+  updateRollPoolTotal();
+
+  document.getElementById("rollDiceBtn").onclick = ()=>{
+    const pool = updateRollPoolTotal();
+    const is5e = document.getElementById("rollMode").value==="5e";
+    if(pool<=0){ document.getElementById("rollResult").innerHTML = `<p>No dice to roll — build a pool above zero first.</p>`; return; }
+
+    const traitA = document.getElementById("rollTraitA").value;
+    const traitB = document.getElementById("rollTraitB").value;
+    const traitLabel = [traitA, traitB].filter(t=>t && t!=="None").join(" + ") || "Pool";
+
+    if(!is5e){
+      const difficulty = Math.min(10, Math.max(2, parseInt(document.getElementById("rollDifficulty").value)||6));
+      const specialty = document.getElementById("rollSpecialty").checked;
+      const tenAgain = document.getElementById("rollTenAgain").checked || specialty;
+      const oldBotch = document.getElementById("rollOldBotch").checked;
+      state.lastRoll = {is5e:false, pool, difficulty, tenAgain, oldBotch, specialty, traitLabel};
+      executeClassicRoll(state.lastRoll);
+    } else {
+      const specialCount = Math.min(parseInt(document.getElementById("rollSpecialDice").value)||0, pool);
+      const difficulty = Math.max(1, parseInt(document.getElementById("rollV5Difficulty").value)||1);
+      state.lastRoll = {is5e:true, pool, specialCount, difficulty, splat:state.splat, traitLabel};
+      executeFiveERoll(state.lastRoll);
+    }
+    updateRerollButton();
+  };
+
+  document.getElementById("rerollBtn").onclick = ()=>{
+    if(!state.lastRoll) return;
+    if(state.lastRoll.is5e) executeFiveERoll(state.lastRoll);
+    else executeClassicRoll(state.lastRoll);
+  };
+  updateRerollButton();
+
+  renderRollHistory();
+}
+
+function updateRerollButton(){
+  const btn = document.getElementById("rerollBtn");
+  if(!btn) return;
+  btn.style.display = state.lastRoll ? "" : "none";
+  if(state.lastRoll) btn.textContent = `↻ Reroll: ${state.lastRoll.traitLabel} (${state.lastRoll.pool} dice)`;
+}
+
+/* Pure scoring functions, kept separate from the display so they're easy to check. */
+function scoreClassic(dice, cfg){
+  let successes = 0, ones = 0, successDice = 0;
+  dice.forEach(d=>{
+    if(d===1) ones++;
+    else if(d>=cfg.difficulty){ successDice++; successes += (cfg.tenAgain && d===10) ? 2 : 1; }
+  });
+  const net = successes - ones;
+  let outcome, cls;
+  // V20/Revised: a botch needs zero successes rolled plus at least one 1.
+  // Older rule: any net result of zero or less with a 1 showing.
+  const botch = cfg.oldBotch ? (net<=0 && ones>0) : (successDice===0 && ones>0);
+  if(botch){ outcome="Botch"; cls="bad"; }
+  else if(net<=0){ outcome="Failure"; cls=""; }
+  else { outcome = net + (net===1?" Success":" Successes"); cls="good"; }
+  return {successes, ones, net, outcome, cls};
+}
+
+function scoreFiveE(regDice, specDice, cfg){
+  const all = [...regDice.map(v=>({v,special:false})), ...specDice.map(v=>({v,special:true}))];
+  const tens = all.filter(d=>d.v===10);
+  const pairs = Math.floor(tens.length/2);
+  const successes = all.filter(d=>d.v>=6).length + pairs*2;
+  const difficulty = cfg.difficulty || 1;
+  const pass = successes >= difficulty;
+  const crit = pairs > 0;
+  const specialOnes = specDice.filter(v=>v===1).length;
+  const margin = successes - difficulty;
+  let outcome, cls = pass ? "good" : "bad", note = "";
+  const s = n => n + (n===1 ? " Success" : " Successes");
+
+  if(cfg.splat==="vampire"){
+    if(pass && crit && tens.some(d=>d.special)){ outcome = "Messy Critical — " + s(successes); cls = "bad"; note = "A Hunger die rolled a 10 in the critical: you win, but the Beast picks how."; }
+    else if(!pass && specialOnes>0){ outcome = "Bestial Failure"; note = "Failed with a 1 on a Hunger die: the Beast lashes out."; }
+  } else if(cfg.splat==="werewolf"){
+    if(specialOnes>=2){ note = "Two or more Rage dice showed 1: Brutal outcome — check the rules for your action."; }
+  } else if(cfg.splat==="hunter"){
+    if(specialOnes>0){ note = pass ? "A Desperation die showed 1: choose Overreach (succeed, Danger rises) or Despair." : "A Desperation die showed 1 on a failure: the Hunter falls into Despair."; }
+  } else if(specialOnes>0){
+    note = "A special die showed 1 — check your book for the complication.";
+  }
+  if(!outcome){
+    if(!pass) outcome = successes ? `Failure — ${s(successes)} of ${difficulty} needed` : "Failure";
+    else outcome = (crit ? "Critical Win — " : "") + s(successes);
+  }
+  return {all, successes, pass, crit, margin, outcome, cls, note};
+}
+
+function executeClassicRoll(cfg){
+  const resultEl = document.getElementById("rollResult");
+  const dice = Array.from({length:cfg.pool}, ()=>Math.floor(Math.random()*10)+1);
+  const r = scoreClassic(dice, cfg);
+  resultEl.innerHTML = `
+    <div class="healthgrid">${dice.map(d=>`<div class="hbox" aria-label="Die: ${d}" style="background:${d===1?'var(--blood)':(d>=cfg.difficulty?'var(--good)':'rgba(255,255,255,0.4)')}; color:${(d===1||d>=cfg.difficulty)?'#f4e9d8':'var(--ink)'};">${d}</div>`).join("")}</div>
+    <p><strong>Result:</strong> <span style="font-family:'Cinzel'; text-transform:uppercase; color:${r.cls==='bad'?'var(--blood)':(r.cls==='good'?'var(--good)':'var(--ink)')}">${r.outcome}</span> <span style="color:var(--ink-soft); font-size:13px;">(difficulty ${cfg.difficulty}, ${r.ones} ones${cfg.tenAgain?", 10s count double":""}${cfg.oldBotch?", older botch rule":""})</span></p>`;
+  pushRollHistory({label:cfg.traitLabel, pool:cfg.pool, detail:`diff ${cfg.difficulty}${cfg.specialty?", specialty":""}`, outcome:r.outcome, cls:r.cls});
+}
+
+function executeFiveERoll(cfg){
+  const resultEl = document.getElementById("rollResult");
+  const regDice = Array.from({length:cfg.pool - cfg.specialCount}, ()=>Math.floor(Math.random()*10)+1);
+  const specDice = Array.from({length:cfg.specialCount}, ()=>Math.floor(Math.random()*10)+1);
+  const r = scoreFiveE(regDice, specDice, cfg);
+  const dieStyle = d => {
+    let bg = d.v===10 ? 'var(--good)' : (d.v>=6 ? 'rgba(76,107,74,0.5)' : 'rgba(255,255,255,0.4)');
+    let color = d.v===10 ? '#f4e9d8' : 'var(--ink)';
+    if(d.special && d.v===1){ bg = 'var(--blood)'; color = '#f4e9d8'; }
+    return `background:${bg}; color:${color}; ${d.special?'border-color:var(--blood); box-shadow:0 0 0 2px var(--blood) inset;':''}`;
+  };
+  resultEl.innerHTML = `
+    <div class="healthgrid">${r.all.map(d=>`<div class="hbox" aria-label="${d.special?'Special die':'Die'}: ${d.v}" style="${dieStyle(d)}">${d.v}</div>`).join("")}</div>
+    <p><strong>Result:</strong> <span style="font-family:'Cinzel'; text-transform:uppercase; color:${r.cls==='bad'?'var(--blood)':'var(--good)'}">${r.outcome}</span>
+      <span style="color:var(--ink-soft); font-size:13px;">(needed ${cfg.difficulty||1}${r.pass?`, margin ${r.margin}`:""})</span></p>
+    ${r.note?`<p style="margin:4px 0;"><em>${r.note}</em></p>`:""}
+    <p class="hint">Dice outlined in red are your special dice; a solid red one rolled a 1.</p>`;
+  pushRollHistory({label:cfg.traitLabel, pool:cfg.pool, detail:`${cfg.specialCount} special, need ${cfg.difficulty||1}`, outcome:r.outcome, cls:r.cls});
+}
+
+function pushRollHistory(entry){
+  state.rollHistory.unshift(entry);
+  if(state.rollHistory.length>10) state.rollHistory.length = 10;
+  renderRollHistory();
+}
+
+function renderRollHistory(){
+  const block = document.getElementById("rollHistoryBlock");
+  if(!block) return;
+  if(!state.rollHistory.length){ block.innerHTML = ""; return; }
+  const colorFor = cls => cls==="bad" ? "var(--blood)" : (cls==="good" ? "var(--good)" : "var(--ink-soft)");
+  block.innerHTML = `<h3>Recent Rolls</h3><table class="xp-log"><thead><tr><th>Pool</th><th>Result</th></tr></thead><tbody>` +
+    state.rollHistory.map(r=>`<tr><td>${esc(r.label)} (${esc(r.pool)} dice, ${esc(r.detail)})</td><td style="color:${colorFor(r.cls)}; font-weight:bold;">${esc(r.outcome)}</td></tr>`).join("") +
+    `</tbody></table>`;
+}
+
+
+
+function renderTab(tab){
+  if(tab==="basics") renderBasics();
+  else if(tab==="attributes"){ renderTraitCols("attrCols", currentAttributeSet(), "attributes", false, false); renderDerivedStats(); }
+  else if(tab==="abilities") renderTraitCols("abilCols", currentAbilitySet(), "ability", true, true);
+  else if(tab==="advantages") renderAdvantages();
+  else if(tab==="roll") renderRoller();
+  else if(tab==="combat") renderCombat();
+  else if(tab==="pools") renderPools();
+  else if(tab==="meritflaw") renderMeritFlaw();
+  else if(tab==="gear") renderGear();
+  else if(tab==="bio") renderBio();
+  else if(tab==="xp") renderXp();
+}
+
+function renderAll(){
+  ensurePools();
+  syncDerivedV5();
+  renderSigils();
+  renderEditionToggle();
+  renderTabsNav();
+  renderTab(activeTab);
+  updateHead();
+}
+
+/* ============================= PERSISTENCE ============================= */
+/* Uses Claude's artifact storage when available (e.g. running inside claude.ai),
+   and falls back to the browser's own localStorage when this file is opened
+   on its own (double-clicked, emailed, hosted, etc.) so saving still works. */
+const hasClaudeStorage = (typeof window.storage !== "undefined");
+
+const localBackend = {
+  async set(key, value){ localStorage.setItem(key, value); return {key, value}; },
+  async get(key){ const v = localStorage.getItem(key); return v===null ? null : {key, value:v}; },
+  async delete(key){ localStorage.removeItem(key); return {key, deleted:true}; },
+  async list(prefix){ const keys = Object.keys(localStorage).filter(k=>k.startsWith(prefix)); return {keys}; }
+};
+const backend = hasClaudeStorage ? window.storage : localBackend;
+
+/* Saves are namespaced so they can't collide with other apps hosted on the same
+   site (e.g. every GitHub Pages project under one account shares yourname.github.io). */
+const SAVE_PREFIX = "chronicle:character:";
+const LEGACY_PREFIX = "character:";
+
+/* One-time move of v2.1-and-earlier saves ("character:Name") to the new prefix.
+   The old key is only removed after the copy succeeds. */
+async function migrateLegacySaves(){
+  try{
+    const res = await backend.list(LEGACY_PREFIX);
+    const keys = ((res && res.keys) || []).filter(k=>k.startsWith(LEGACY_PREFIX));
+    for(const oldKey of keys){
+      const newKey = SAVE_PREFIX + oldKey.slice(LEGACY_PREFIX.length);
+      const existing = await backend.get(newKey, false).catch(()=>null);
+      if(existing && existing.value) continue; // never overwrite a newer save
+      const old = await backend.get(oldKey, false);
+      if(!old || !old.value) continue;
+      const wrote = await backend.set(newKey, old.value, false);
+      if(wrote) await backend.delete(oldKey, false);
+    }
+  }catch(err){ /* migration is best-effort; old saves stay where they were */ }
+}
+
+/* ---------- Unsaved-change tracking ---------- */
+let isDirty = false;
+function markDirty(){
+  if(isDirty) return;
+  isDirty = true;
+  const el = document.getElementById("dirtyMarker");
+  if(el) el.textContent = "● Unsaved changes";
+}
+function markClean(){
+  isDirty = false;
+  const el = document.getElementById("dirtyMarker");
+  if(el) el.textContent = "";
+}
+window.addEventListener("beforeunload", e=>{
+  if(!isDirty) return;
+  e.preventDefault();
+  e.returnValue = "";
+});
+// Any edit on the sheet (outside the Dice Roller and Combat Tracker, which are scratch space) marks it dirty.
+function isScratchArea(el){ return !!el.closest('[data-panel="roll"], [data-panel="combat"]'); }
+["input","change"].forEach(type=>{
+  document.addEventListener(type, e=>{
+    const t = e.target;
+    if(!(t instanceof Element)) return;
+    if(t.closest("#main") && !isScratchArea(t)) markDirty();
+    else if(t.closest("#referenceModal")) markDirty();
+  });
+});
+document.addEventListener("click", e=>{
+  const t = e.target instanceof Element ? e.target.closest("button, .remove-x") : null;
+  if(t && t.closest("#main") && !isScratchArea(t)) markDirty();
+}, true); // capture phase: runs before handlers that re-render (and detach) the clicked element
+// Keyboard support for the ✕ remove controls
+document.addEventListener("keydown", e=>{
+  if((e.key==="Enter"||e.key===" ") && e.target instanceof Element && e.target.classList.contains("remove-x")){
+    e.preventDefault(); e.target.click();
+  }
+});
+
+async function refreshLoadList(){
+  const sel = document.getElementById("loadSelect");
+  sel.innerHTML = "";
+  const blankOpt = document.createElement("option");
+  blankOpt.value = "";
+  blankOpt.textContent = "Load saved…";
+  sel.appendChild(blankOpt);
+  let keys = [];
+  try{
+    const res = await backend.list(SAVE_PREFIX);
+    if(res && res.keys){
+      keys = res.keys.filter(k=>k.startsWith(SAVE_PREFIX));
+      keys.forEach(k=>{
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = k.slice(SAVE_PREFIX.length);
+        sel.appendChild(opt);
+      });
+    }
+  }catch(err){ status("Could not read saved characters."); }
+  if(currentSlot && keys.includes(currentSlot)) sel.value = currentSlot;
+  renderRoster(keys);
+}
+
+function computeHealthStatus(charState, detailed){
+  const extra = charState.healthExtra || 0;
+  const boxes = charState.healthBoxes || [];
+  const filled = boxes.filter(v=>v!==""&&v!==undefined);
+  if(isV5State(charState)){
+    // V5: no per-level penalties. A full track means Impaired; full of Aggravated means torpor/death.
+    const total = boxes.length;
+    if(!filled.length) return "Healthy";
+    const agg = filled.filter(v=>v==="A").length;
+    if(total && agg>=total) return detailed ? "Track full of Aggravated — torpor or death" : "Torpor / Dead";
+    if(total && filled.length>=total) return detailed ? "Impaired (−2 dice to Physical pools)" : "Impaired";
+    return detailed ? `${filled.length} of ${total} boxes marked — no penalty yet` : `${filled.length}/${total} dmg`;
+  }
+  // Classic: count filled boxes among the base 7 (extras act as a free buffer)
+  const effectiveIndex = Math.max(0, filled.length - extra);
+  const penaltyIdx = Math.min(effectiveIndex, 7) - 1;
+  return penaltyIdx>=0 ? `${HEALTH_LABELS[penaltyIdx]} (${HEALTH_PENALTY[penaltyIdx]})` : "Healthy";
+}
+
+async function renderRoster(keys){
+  const list = document.getElementById("rosterList");
+  const title = document.getElementById("rosterTitle");
+  if(!keys || !keys.length){ list.innerHTML = ""; title.style.display = "none"; return; }
+  title.style.display = "";
+  list.innerHTML = "";
+  const loadingMsg = document.createElement("div");
+  loadingMsg.className = "hint";
+  loadingMsg.style.margin = "0";
+  loadingMsg.textContent = "Loading…";
+  list.appendChild(loadingMsg);
+
+  const entries = [];
+  for(const key of keys){
+    try{
+      const res = await backend.get(key, false);
+      if(res && res.value){
+        const cs = JSON.parse(res.value);
+        const base = SPLATS[cs.splat];
+        const splatLabel = base ? ((cs.edition==="5e" && base.fiveE) ? base.fiveE.label : base.label) : cs.splat;
+        entries.push({key, name: cs.name || key.slice(SAVE_PREFIX.length), splatLabel, health: computeHealthStatus(cs)});
+      }
+    }catch(err){ /* skip unreadable entry */ }
+  }
+  list.innerHTML = "";
+  if(!entries.length){ title.style.display = "none"; return; }
+  entries.forEach(e=>{
+    const item = document.createElement("div");
+    item.className = "roster-item" + (e.key===currentSlot ? " active" : "");
+    item.dataset.rosterkey = e.key;
+
+    const nameEl = document.createElement("span");
+    nameEl.className = "rname";
+    nameEl.textContent = e.name;
+
+    const metaEl = document.createElement("span");
+    metaEl.className = "rmeta";
+    const splatSpan = document.createElement("span");
+    splatSpan.textContent = e.splatLabel;
+    const healthSpan = document.createElement("span");
+    healthSpan.textContent = e.health;
+    metaEl.appendChild(splatSpan);
+    metaEl.appendChild(healthSpan);
+
+    item.appendChild(nameEl);
+    item.appendChild(metaEl);
+    item.onclick = ()=> loadCharacterBySlot(e.key);
+    list.appendChild(item);
+  });
+}
+
+function status(msg){
+  const el = document.getElementById("saveStatus");
+  el.textContent = msg;
+  setTimeout(()=>{ if(el.textContent===msg) el.textContent=""; }, 4000);
+}
+
+function confirmDiscard(action){
+  if(!isDirty) return true;
+  return confirm(`You have unsaved changes to "${state.name || "Unnamed"}". ${action} anyway and lose them?`);
+}
+
+/* Merge loaded/imported data over a fresh character and coerce anything malformed,
+   so a hand-edited or older file can't break rendering. */
+function normalizeState(data){
+  const s = Object.assign(freshState(), (data && typeof data==="object") ? data : {});
+  const fresh = freshState();
+  ["name","player","chronicle","concept","nature","demeanor","faction","bio","portrait"].forEach(k=>{ if(typeof s[k]!=="string") s[k] = fresh[k]; });
+  ["subfactions","attributes","abilities","abilitySpecialties","customAbilities","backgrounds","powers","secondaryPowers","virtues","extraTraits","extraText","pools","creationTargets","creationChecklist"].forEach(k=>{
+    if(!s[k] || typeof s[k]!=="object" || Array.isArray(s[k])) s[k] = fresh[k];
+  });
+  ["healthBoxes","merits","flaws","equipment","xpLog","rollHistory"].forEach(k=>{ if(!Array.isArray(s[k])) s[k] = fresh[k]; });
+  if(!s.combat || !Array.isArray(s.combat.participants)) s.combat = fresh.combat;
+  if(!SPLATS[s.splat]) s.splat = fresh.splat;
+  if(s.edition!=="5e") s.edition = "classic";
+  ["willpowerPerm","willpowerTemp","moralityValue","armor","healthExtra","generation"].forEach(k=>{ s[k] = Number(s[k]); if(!isFinite(s[k])) s[k] = fresh[k]; });
+  if(!GEN_TABLE[s.generation]) s.generation = fresh.generation;
+  return s;
+}
+
+document.getElementById("btnNew").onclick = ()=>{
+  if(isDirty ? confirmDiscard("Start a new character") : confirm("Start a new character?")){
+    state = freshState();
+    currentSlot = null;
+    renderAll();
+    markClean();
+    refreshLoadList();
+  }
+};
+
+document.getElementById("btnSave").onclick = async ()=>{
+  const label = state.name.trim() || "Unnamed";
+  const slot = SAVE_PREFIX + label;
+  const previousSlot = currentSlot;
+
+  if(slot !== currentSlot){
+    try{
+      const existing = await backend.get(slot, false);
+      if(existing && existing.value){
+        const proceed = confirm(`A saved character named "${label}" already exists. Save over it? Choose Cancel to go back and rename this character first (e.g. add a last name or number).`);
+        if(!proceed) return;
+      }
+    }catch(err){ /* no existing entry under that name — proceed normally */ }
+  }
+
+  try{
+    const res = await backend.set(slot, JSON.stringify(state), false);
+    if(!res){ status("Save failed."); return; }
+    currentSlot = slot;
+    markClean();
+    status(hasClaudeStorage?"Saved.":"Saved to this browser.");
+    // Renamed since the last save? Offer to clean up the save under the old name.
+    if(previousSlot && previousSlot !== slot){
+      const oldName = previousSlot.slice(SAVE_PREFIX.length);
+      if(confirm(`This character was previously saved as "${oldName}". Delete that old save so it doesn't show up twice?`)){
+        try{ await backend.delete(previousSlot, false); status(`Saved as "${label}" and removed "${oldName}".`); }
+        catch(err){ status(`Saved, but couldn't remove "${oldName}".`); }
+      }
+    }
+    await refreshLoadList();
+  }catch(err){ status("Save failed."); }
+};
+
+async function loadCharacterBySlot(slot){
+  if(!slot) return;
+  if(slot===currentSlot && !isDirty) return;
+  if(!confirmDiscard("Load another character")){
+    document.getElementById("loadSelect").value = currentSlot || "";
+    return;
+  }
+  try{
+    const res = await backend.get(slot, false);
+    if(res && res.value){
+      state = normalizeState(JSON.parse(res.value));
+      currentSlot = slot;
+      renderAll();
+      markClean();
+      status(`Loaded "${state.name || slot.slice(SAVE_PREFIX.length)}".`);
+      refreshLoadList();
+    } else {
+      status("No saved data found for that character.");
+    }
+  }catch(err){ status("Could not load that character — its saved data may be corrupted."); }
+}
+
+document.getElementById("loadSelect").onchange = (e)=> loadCharacterBySlot(e.target.value);
+
+document.getElementById("btnDelete").onclick = async ()=>{
+  const sel = document.getElementById("loadSelect");
+  const slot = sel.value || currentSlot;
+  if(!slot){ status("Nothing selected to delete."); return; }
+  const name = slot.slice(SAVE_PREFIX.length);
+  if(!confirm(`Delete the saved character "${name}" permanently? This can't be undone — use Export JSON first if you want a backup.`)) return;
+  try{
+    await backend.delete(slot, false);
+    status(`Deleted "${name}".`);
+    if(slot===currentSlot){ currentSlot = null; markDirty(); }
+    await refreshLoadList();
+  }catch(err){ status("Delete failed."); }
+};
+
+document.getElementById("btnExport").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = (state.name||"character") + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+
+document.getElementById("btnImport").onclick = ()=> document.getElementById("fileImport").click();
+document.getElementById("fileImport").onchange = (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      const data = JSON.parse(reader.result);
+      if(!confirmDiscard("Import a character")) return;
+      state = normalizeState(data);
+      currentSlot = null;
+      renderAll();
+      markDirty();
+      status("Imported — click Save to keep it in this browser.");
+      refreshLoadList();
+    }catch(err){ status("Invalid file."); }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+};
+
+document.getElementById("btnPrint").onclick = ()=>{ renderForPrint(); window.print(); };
+
+document.getElementById("btnReference").onclick = ()=>{
+  renderCreationPoints();
+  renderQuickReference();
+  renderXPCosts();
+  document.getElementById("referenceModal").style.display = "flex";
+};
+document.getElementById("referenceCloseBtn").onclick = ()=>{
+  document.getElementById("referenceModal").style.display = "none";
+};
+document.getElementById("referenceModal").addEventListener("click", (e)=>{
+  if(e.target.id==="referenceModal") document.getElementById("referenceModal").style.display = "none";
+});
+
+function showOnboarding(){ document.getElementById("onboardingModal").style.display = "flex"; }
+function hideOnboarding(){ document.getElementById("onboardingModal").style.display = "none"; }
+function markOnboardingSeen(){ try{ localStorage.setItem("chronicle_onboarding_seen_v1","1"); }catch(err){ /* storage unavailable — harmless */ } }
+function shouldShowOnboarding(){ try{ return localStorage.getItem("chronicle_onboarding_seen_v1") !== "1"; }catch(err){ return true; } }
+
+document.getElementById("btnHowItWorks").onclick = showOnboarding;
+document.getElementById("onboardingCloseBtn").onclick = ()=>{ markOnboardingSeen(); hideOnboarding(); };
+document.getElementById("onboardingGotItBtn").onclick = ()=>{ markOnboardingSeen(); hideOnboarding(); };
+document.getElementById("onboardingModal").addEventListener("click", (e)=>{
+  if(e.target.id==="onboardingModal"){ markOnboardingSeen(); hideOnboarding(); }
+});
+
+document.getElementById("btnIndex").onclick = ()=>{
+  indexActiveCategory = "All";
+  document.getElementById("indexSearch").value = "";
+  renderIndexCategoryPills();
+  renderIndexResults();
+  document.getElementById("indexModal").style.display = "flex";
+  document.getElementById("indexSearch").focus();
+};
+document.getElementById("indexCloseBtn").onclick = ()=>{ document.getElementById("indexModal").style.display = "none"; };
+document.getElementById("indexModal").addEventListener("click", (e)=>{
+  if(e.target.id==="indexModal") document.getElementById("indexModal").style.display = "none";
+});
+document.getElementById("indexSearch").oninput = renderIndexResults;
+
+document.addEventListener("keydown", (e)=>{
+  if(e.key==="Escape"){
+    document.getElementById("referenceModal").style.display = "none";
+    document.getElementById("indexModal").style.display = "none";
+    if(document.getElementById("onboardingModal").style.display!=="none"){ markOnboardingSeen(); hideOnboarding(); }
+  }
+});
+window.addEventListener("beforeprint", renderForPrint);
+
+function renderForPrint(){
+  ["basics","attributes","abilities","advantages","pools","meritflaw","gear","bio","xp"].forEach(t=>renderTab(t));
+}
+
+/* ============================= INIT ============================= */
+document.getElementById("versionMarker").textContent = `Chronicle ${APP_VERSION} — updated ${APP_UPDATED}`;
+ensurePools();
+renderAll();
+markClean();
+migrateLegacySaves().then(refreshLoadList);
+if(shouldShowOnboarding()) showOnboarding();
+
+// Mobile: the save/load/tools footer collapses behind a toggle
+document.getElementById("sidebarMenuToggle").onclick = ()=>{
+  const footer = document.getElementById("sidebarFooter");
+  const open = footer.classList.toggle("open");
+  document.getElementById("sidebarMenuToggle").setAttribute("aria-expanded", String(open));
+};
+</script>
+</body>
+</html>
