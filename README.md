@@ -2,7 +2,7 @@
 
 An interactive, single-file character sheet for classic World of Darkness and 5th Edition games. Open it in a browser and go: no install, no account, no server.
 
-**Live version:** `https://<your-username>.github.io/<repo-name>/`
+**Live version:** `https://japrice125.github.io/chronicle-wod-sheet/`
 
 ## Supported lines
 
